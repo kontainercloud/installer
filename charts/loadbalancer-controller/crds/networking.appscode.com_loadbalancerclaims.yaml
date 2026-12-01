@@ -318,6 +318,13 @@ spec:
                         type: object
                       maxItems: 300
                       type: array
+                    tlsCertificateIDs:
+                      description: TLSCertificateIDs names the listener certificates
+                        without including their PEM material.
+                      items:
+                        type: string
+                      maxItems: 16
+                      type: array
                     tlsEnabled:
                       type: boolean
                   required:
