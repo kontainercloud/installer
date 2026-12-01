@@ -52,6 +52,137 @@ spec:
           spec:
             description: spec defines the desired state of LoadBalancerClaim
             properties:
+              access:
+                description: GatewayAccess contains the public configuration used
+                  by Envoy authorizers.
+                properties:
+                  authorizers:
+                    items:
+                      properties:
+                        backend:
+                          description: |-
+                            RuleBackend is one weighted forwarding target of a rule. It becomes a single
+                            upstream containing every endpoint listed here.
+                          properties:
+                            endpoints:
+                              items:
+                                properties:
+                                  ip:
+                                    type: string
+                                  port:
+                                    type: string
+                                required:
+                                - ip
+                                - port
+                                type: object
+                              type: array
+                            httpsHostname:
+                              type: string
+                            httpsPort:
+                              format: int32
+                              type: integer
+                            id:
+                              description: |-
+                                ID is the backend's stable identity, assigned by the API server, and is
+                                used verbatim as the name of the generated Backend resource. Keeping it
+                                stable is what lets a weight change avoid tearing the upstream down.
+                              type: string
+                            name:
+                              description: Name is an optional human-readable label.
+                              type: string
+                            weight:
+                              description: |-
+                                Weight is this backend's share of the rule's traffic relative to its
+                                siblings.
+
+                                No omitempty: 0 is meaningful and means "take this backend out of
+                                rotation", which is not the same as an absent weight.
+                              format: int32
+                              type: integer
+                          required:
+                          - id
+                          - weight
+                          type: object
+                        extAuth:
+                          properties:
+                            failOpen:
+                              type: boolean
+                            grpc:
+                              type: boolean
+                            headersToAuth:
+                              items:
+                                type: string
+                              type: array
+                            headersToBackend:
+                              items:
+                                type: string
+                              type: array
+                            pathPrefix:
+                              type: string
+                            statusOnError:
+                              format: int32
+                              type: integer
+                            timeoutMs:
+                              format: int32
+                              type: integer
+                          type: object
+                        id:
+                          type: string
+                        jwt:
+                          properties:
+                            audiences:
+                              items:
+                                type: string
+                              type: array
+                            claimToHeaders:
+                              items:
+                                properties:
+                                  claim:
+                                    type: string
+                                  header:
+                                    type: string
+                                required:
+                                - claim
+                                - header
+                                type: object
+                              type: array
+                            issuer:
+                              type: string
+                            jwksURI:
+                              type: string
+                            localJWKS:
+                              type: string
+                          type: object
+                      required:
+                      - id
+                      type: object
+                    maxItems: 16
+                    type: array
+                  cors:
+                    properties:
+                      allowCredentials:
+                        type: boolean
+                      allowHeaders:
+                        items:
+                          type: string
+                        type: array
+                      allowMethods:
+                        items:
+                          type: string
+                        type: array
+                      allowOrigins:
+                        items:
+                          type: string
+                        type: array
+                      exposeHeaders:
+                        items:
+                          type: string
+                        type: array
+                      maxAgeSeconds:
+                        format: int32
+                        type: integer
+                    type: object
+                type: object
               listeners:
                 items:
                   description: |-
@@ -82,6 +213,38 @@ spec:
                           ListenerRule routes a subset of a listener's traffic to a set of weighted
                           backends, with its own health monitor and load balancing algorithm.
                         properties:
+                          access:
+                            properties:
+                              authorizerID:
+                                type: string
+                              clientCIDRs:
+                                items:
+                                  type: string
+                                maxItems: 64
+                                type: array
+                              requiredClaims:
+                                items:
+                                  properties:
+                                    name:
+                                      type: string
+                                    stringArray:
+                                      type: boolean
+                                    values:
+                                      items:
+                                        type: string
+                                      type: array
+                                  required:
+                                  - name
+                                  - values
+                                  type: object
+                                maxItems: 16
+                                type: array
+                              requiredScopes:
+                                items:
+                                  type: string
+                                maxItems: 16
+                                type: array
+                            type: object
                           algorithm:
                             type: string
                           backends:
