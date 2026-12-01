@@ -17,7 +17,7 @@ This chart deploys a LoadBalancer controller on a [Kubernetes](http://kubernetes
 
 ## Prerequisites
 
-- Kubernetes 1.28+
+- Kubernetes 1.34–1.37 for Envoy Gateway v1.10.0
 
 ## Installing the Chart
 
@@ -96,3 +96,30 @@ installing the chart. For example:
 ```bash
 $ helm upgrade -i loadbalancer-controller appscode/loadbalancer-controller -n loadbalancer-controller --create-namespace --version=v0.2.0-ac --values values.yaml
 ```
+
+
+## API Gateway
+
+For a deployment from `feat/api-gateway`, install the chart from that branch and set `loadbalancerController.image.tag` to the tag of a controller image built from the matching feature branch. Set `loadbalancerController.image.repository` as well if you pushed the image to a different registry. The default tag points to the released controller image.
+
+### Usage plans
+
+Set `rateLimit.redis.enabled=true` and `rateLimit.redis.authSecretName` to deploy password-authenticated Redis with persistent append-only storage. The Secret must be in the release namespace and contain a nonempty `password` key. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form. Supply its credential through the same Secret setting when required.
+
+Set `backend.usagePlansEnabled=true` in the loadbalancer-api chart once Redis rate limiting is available to the controllers serving that API.
+
+The controller records a fingerprint of the Envoy Gateway version and settings in each VPC release and upgrades a release whose fingerprint differs. Enabling Redis, changing its address or rotating its password therefore reaches existing VPCs too; each VPC release is upgraded once, and its Envoy pods roll one at a time. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.
+
+### Data key
+
+Set `loadbalancerController.dataKeySecret` to a Secret in the release namespace with `LB_DATA_KEY` (base64 of 32 random bytes) and, while rotating, `LB_DATA_PREVIOUS_KEYS`. Use the same values as the loadbalancer-api release: the API encrypts listener private keys and API keys with it and the controller decrypts them.
+
+### Upgrading an existing cluster
+
+Helm installs the chart's `crds/` folder only on the first install and never upgrades it. Before upgrading the chart on an existing cluster, apply the CRDs yourself:
+
+```bash
+$ kubectl apply --server-side --force-conflicts -f charts/loadbalancer-controller/crds/
+```
+
+The upgraded controller then upgrades the Envoy Gateway release of every existing VPC to the pinned version. Controller-managed proxy images follow the Envoy Gateway release default. Custom image overrides remain under operator control.

@@ -17,6 +17,10 @@ mode: harvester   # openstack | harvester
 # loadbalancer-controller Deployment
 # -------------------------------------------------------------------
 loadbalancerController:
+  # Existing Secret with LB_DATA_KEY and optional LB_DATA_PREVIOUS_KEYS.
+  dataKeySecret: ""
+  # Comma-separated internal CIDRs to exclude from public upstream DNS results.
+  publicUpstreamDenyCIDRs: ""
   replicaCount: 2
 
   image:
@@ -93,3 +97,17 @@ keepalivedGrpc:
 
   # hostPath for keepalived config directory
   keepalivedConfigPath: /etc/keepalived
+
+rateLimit:
+  redis:
+    # Deploy a password-authenticated Redis when no external address is supplied.
+    enabled: false
+    # Existing Redis host:port. Set before provisioning VPCs.
+    address: ""
+    # Existing Secret in the release namespace. Required for bundled Redis.
+    authSecretName: ""
+    authSecretKey: password
+    image: redis:7.4-alpine
+    storageClassName: ""
+    storageSize: 2Gi
+    resources: {}
