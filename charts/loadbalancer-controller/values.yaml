@@ -16,6 +16,8 @@ mode: harvester   # openstack | harvester
 # loadbalancer-controller Deployment
 # -------------------------------------------------------------------
 loadbalancerController:
+  # Existing Secret with LB_DATA_KEY and optional LB_DATA_PREVIOUS_KEYS.
+  dataKeySecret: ""
   replicaCount: 2
 
   image:

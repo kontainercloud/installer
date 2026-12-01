@@ -31,6 +31,10 @@ spec:
                 name: openstack-creds
             - secretRef:
                 name: db-credentials
+            {{- with .Values.loadbalancerController.dataKeySecret }}
+            - secretRef:
+                name: {{ . | quote }}
+            {{- end }}
           env:
             - name: MODE
               value: {{ .Values.mode | quote }}
