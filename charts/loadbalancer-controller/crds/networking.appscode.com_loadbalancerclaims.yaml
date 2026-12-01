@@ -14,7 +14,20 @@ spec:
     singular: loadbalancerclaim
   scope: Namespaced
   versions:
-  - name: v1alpha1
+  - additionalPrinterColumns:
+    - jsonPath: .status.ready
+      name: State
+      type: boolean
+    - jsonPath: .status.loadBalancerIP
+      name: IP
+      type: string
+    - jsonPath: .status.trunkPortClaims[?(@.isMaster==true)].name
+      name: MasterNode
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
     schema:
       openAPIV3Schema:
         description: LoadBalancerClaim is the Schema for the loadbalancerclaims API
@@ -57,9 +70,11 @@ spec:
                       type: integer
                     protocol:
                       type: string
+                    routePerRule:
+                      type: boolean
                     rules:
                       description: |-
-                        Rules route this listener's traffic. HTTP listeners may carry up to 16;
+                        Rules route this listener's traffic. HTTP listeners support up to 300 with one route per rule;
                         TCP and UDP listeners carry exactly one, because Envoy Gateway rejects a
                         TCPRoute or UDPRoute that does not have exactly one rule.
                       items:
@@ -203,6 +218,92 @@ spec:
                               type: object
                             maxItems: 64
                             type: array
+                          policy:
+                            description: RulePolicy contains the policy fields used
+                              to render an HTTPRoute rule.
+                            properties:
+                              requestHeaders:
+                                properties:
+                                  add:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                  remove:
+                                    items:
+                                      type: string
+                                    maxItems: 16
+                                    type: array
+                                  set:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                type: object
+                              requestTimeoutMs:
+                                format: int32
+                                maximum: 3600000
+                                minimum: 0
+                                type: integer
+                              responseHeaders:
+                                properties:
+                                  add:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                  remove:
+                                    items:
+                                      type: string
+                                    maxItems: 16
+                                    type: array
+                                  set:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                type: object
+                            type: object
                           priority:
                             description: |-
                               Priority orders the rule within its listener, lowest first.
@@ -215,7 +316,7 @@ spec:
                         - backends
                         - id
                         type: object
-                      maxItems: 16
+                      maxItems: 300
                       type: array
                     tlsEnabled:
                       type: boolean
@@ -223,6 +324,13 @@ spec:
                   - port
                   - protocol
                   type: object
+                  x-kubernetes-validations:
+                  - message: only HTTP listeners support one route per rule
+                    rule: '!has(self.routePerRule) || !self.routePerRule || self.protocol
+                      == ''HTTP'''
+                  - message: shared routes support up to 16 rules
+                    rule: '!has(self.rules) || (has(self.routePerRule) && self.routePerRule)
+                      || size(self.rules) <= 16'
                 type: array
               networkID:
                 type: string
@@ -339,6 +447,9 @@ spec:
               qosPolicyID:
                 type: string
               ready:
+                description: |-
+                  Ready is always serialized, so the State printer column shows false
+                  instead of an empty cell while the load balancer is not ready.
                 type: boolean
               securityGroupDisabled:
                 description: |-
