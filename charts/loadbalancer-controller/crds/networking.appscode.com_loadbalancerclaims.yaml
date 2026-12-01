@@ -56,9 +56,13 @@ spec:
                 description: GatewayAccess contains the public configuration used
                   by Envoy authorizers.
                 properties:
+                  apiKeyHeader:
+                    type: string
                   authorizers:
                     items:
                       properties:
+                        apiKey:
+                          type: boolean
                         backend:
                           description: |-
                             RuleBackend is one weighted forwarding target of a rule. It becomes a single
