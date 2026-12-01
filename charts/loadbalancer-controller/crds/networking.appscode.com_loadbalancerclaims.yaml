@@ -668,6 +668,13 @@ spec:
                 type: string
               loadBalancerPort:
                 type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the spec generation the Envoy configuration was
+                  rendered from when Ready was last set. Zero on claims written before the
+                  field existed.
+                format: int64
+                type: integer
               qosPolicyID:
                 type: string
               ready:

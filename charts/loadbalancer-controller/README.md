@@ -106,4 +106,18 @@ For a deployment from `feat/api-gateway`, install the chart from that branch and
 
 Set `rateLimit.redis.enabled=true` and `rateLimit.redis.authSecretName` to deploy password-authenticated Redis with persistent append-only storage. The Secret must be in the release namespace and contain a nonempty `password` key. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form. Supply its credential through the same Secret setting when required.
 
-Configure Redis before creating VPCs so that their Envoy Gateway releases provision the rate-limit service. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.
+The controller records a fingerprint of the Envoy Gateway version and settings in each VPC release and upgrades a release whose fingerprint differs. Enabling Redis, changing its address or rotating its password therefore reaches existing VPCs too; each VPC release is upgraded once, and its Envoy pods roll one at a time. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.
+
+### Data key
+
+Set `loadbalancerController.dataKeySecret` to a Secret in the release namespace with `LB_DATA_KEY` (base64 of 32 random bytes) and, while rotating, `LB_DATA_PREVIOUS_KEYS`. Use the same values as the loadbalancer-api release: the API encrypts listener private keys and API keys with it and the controller decrypts them.
+
+### Upgrading an existing cluster
+
+Helm installs the chart's `crds/` folder only on the first install and never upgrades it. Before upgrading the chart on an existing cluster, apply the CRDs yourself:
+
+```bash
+$ kubectl apply --server-side --force-conflicts -f charts/loadbalancer-controller/crds/
+```
+
+The upgraded controller then upgrades the Envoy Gateway release of every existing VPC to the pinned version.
