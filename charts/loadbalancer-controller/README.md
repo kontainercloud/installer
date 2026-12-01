@@ -98,7 +98,11 @@ $ helm upgrade -i loadbalancer-controller appscode/loadbalancer-controller -n lo
 ```
 
 
-## API Gateway usage plans
+## API Gateway
+
+For a deployment from `feat/api-gateway`, install the chart from that branch and set `loadbalancerController.image.tag` to the tag of a controller image built from the matching feature branch. Set `loadbalancerController.image.repository` as well if you pushed the image to a different registry. The default tag points to the released controller image.
+
+### Usage plans
 
 Set `rateLimit.redis.enabled=true` and `rateLimit.redis.authSecretName` to deploy password-authenticated Redis with persistent append-only storage. The Secret must be in the release namespace and contain a nonempty `password` key. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form. Supply its credential through the same Secret setting when required.
 
