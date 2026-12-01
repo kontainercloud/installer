@@ -85,7 +85,8 @@ spec:
                           algorithm:
                             type: string
                           backends:
-                            description: Backends are the weighted forwarding targets.
+                            description: Backends are omitted for redirects and fixed
+                              responses.
                             items:
                               description: |-
                                 RuleBackend is one weighted forwarding target of a rule. It becomes a single
@@ -102,8 +103,12 @@ spec:
                                     - ip
                                     - port
                                     type: object
-                                  minItems: 1
                                   type: array
+                                httpsHostname:
+                                  type: string
+                                httpsPort:
+                                  format: int32
+                                  type: integer
                                 id:
                                   description: |-
                                     ID is the backend's stable identity, assigned by the API server, and is
@@ -124,12 +129,10 @@ spec:
                                   format: int32
                                   type: integer
                               required:
-                              - endpoints
                               - id
                               - weight
                               type: object
                             maxItems: 16
-                            minItems: 1
                             type: array
                           healthMonitorEnabled:
                             type: boolean
@@ -222,6 +225,36 @@ spec:
                             description: RulePolicy contains the policy fields used
                               to render an HTTPRoute rule.
                             properties:
+                              directResponse:
+                                properties:
+                                  body:
+                                    maxLength: 4096
+                                    type: string
+                                  contentType:
+                                    type: string
+                                  statusCode:
+                                    format: int32
+                                    type: integer
+                                required:
+                                - statusCode
+                                type: object
+                              redirect:
+                                properties:
+                                  hostname:
+                                    type: string
+                                  port:
+                                    format: int32
+                                    type: integer
+                                  replaceFull:
+                                    type: string
+                                  replacePrefix:
+                                    type: string
+                                  scheme:
+                                    type: string
+                                  statusCode:
+                                    format: int32
+                                    type: integer
+                                type: object
                               requestHeaders:
                                 properties:
                                   add:
@@ -303,6 +336,24 @@ spec:
                                     maxItems: 16
                                     type: array
                                 type: object
+                              urlRewrite:
+                                properties:
+                                  hostname:
+                                    type: string
+                                  regex:
+                                    properties:
+                                      pattern:
+                                        type: string
+                                      substitution:
+                                        type: string
+                                    required:
+                                    - pattern
+                                    type: object
+                                  replaceFull:
+                                    type: string
+                                  replacePrefix:
+                                    type: string
+                                type: object
                             type: object
                           priority:
                             description: |-
@@ -313,7 +364,6 @@ spec:
                             format: int32
                             type: integer
                         required:
-                        - backends
                         - id
                         type: object
                       maxItems: 300

@@ -36,6 +36,8 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
+              value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE
               value: {{ .Values.mode | quote }}
             {{- if eq .Values.mode "openstack"}}
