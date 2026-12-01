@@ -110,6 +110,8 @@ Set `backend.usagePlansEnabled=true` in the loadbalancer-api chart once Redis ra
 
 The controller records a fingerprint of the Envoy Gateway version and settings in each VPC release and upgrades a release whose fingerprint differs. Enabling Redis, changing its address or rotating its password therefore reaches existing VPCs too; each VPC release is upgraded once, and its Envoy pods roll one at a time. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.
 
+The controller periodically rechecks active VPC releases. It restores the configured release after a manual rollback or uninstall.
+
 ### Data key
 
 Set `loadbalancerController.dataKeySecret` to a Secret in the release namespace with `LB_DATA_KEY` (base64 of 32 random bytes) and, while rotating, `LB_DATA_PREVIOUS_KEYS`. Use the same values as the loadbalancer-api release: the API encrypts listener private keys and API keys with it and the controller decrypts them.
