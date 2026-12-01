@@ -95,3 +95,17 @@ keepalivedGrpc:
 
   # hostPath for keepalived config directory
   keepalivedConfigPath: /etc/keepalived
+
+rateLimit:
+  redis:
+    # Deploy a password-authenticated Redis when no external address is supplied.
+    enabled: false
+    # Existing Redis host:port. Set before provisioning VPCs.
+    address: ""
+    # Existing Secret in the release namespace. Required for bundled Redis.
+    authSecretName: ""
+    authSecretKey: password
+    image: redis:7.4-alpine
+    storageClassName: ""
+    storageSize: 2Gi
+    resources: {}

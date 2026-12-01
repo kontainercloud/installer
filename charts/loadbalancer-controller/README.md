@@ -96,3 +96,10 @@ installing the chart. For example:
 ```bash
 $ helm upgrade -i loadbalancer-controller appscode/loadbalancer-controller -n loadbalancer-controller --create-namespace --version=v0.1.0-ac --values values.yaml
 ```
+
+
+## API Gateway usage plans
+
+Set `rateLimit.redis.enabled=true` and `rateLimit.redis.authSecretName` to deploy password-authenticated Redis with persistent append-only storage. The Secret must be in the release namespace and contain a nonempty `password` key. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form. Supply its credential through the same Secret setting when required.
+
+Configure Redis before creating VPCs so that their Envoy Gateway releases provision the rate-limit service. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.

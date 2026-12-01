@@ -36,6 +36,17 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            {{- if or .Values.rateLimit.redis.address .Values.rateLimit.redis.enabled }}
+            - name: RATE_LIMIT_REDIS_URL
+              value: {{ default (printf "lb-rate-limit-redis.%s.svc:6379" .Release.Namespace) .Values.rateLimit.redis.address | quote }}
+            {{- with .Values.rateLimit.redis.authSecretName }}
+            - name: RATE_LIMIT_REDIS_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: {{ $.Values.rateLimit.redis.authSecretKey | quote }}
+            {{- end }}
+            {{- end }}
             - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
               value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE
