@@ -18,6 +18,8 @@ mode: harvester   # openstack | harvester
 loadbalancerController:
   # Existing Secret with LB_DATA_KEY and optional LB_DATA_PREVIOUS_KEYS.
   dataKeySecret: ""
+  # Comma-separated internal CIDRs to exclude from public upstream DNS results.
+  publicUpstreamDenyCIDRs: ""
   replicaCount: 2
 
   image:
