@@ -17,7 +17,7 @@ This chart deploys a LoadBalancer controller on a [Kubernetes](http://kubernetes
 
 ## Prerequisites
 
-- Kubernetes 1.28+
+- Kubernetes 1.34–1.37 for Envoy Gateway v1.10.0
 
 ## Installing the Chart
 
