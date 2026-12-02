@@ -59,6 +59,8 @@ type LoadbalancerControllerSpec struct {
 	DBCredentials          DBCredentialsSpec                    `json:"dbCredentials"`
 	Harvester              HarvesterSpec                        `json:"harvester"`
 	KeepalivedGrpc         KeepalivedGrpcSpec                   `json:"keepalivedGrpc"`
+	// +optional
+	RateLimit LoadbalancerRateLimitSpec `json:"rateLimit"`
 }
 
 // ImagePullSpec is a container image reference along with its pull policy.
@@ -73,6 +75,12 @@ type LoadbalancerControllerDeploymentSpec struct {
 	Image              ImagePullSpec             `json:"image"`
 	ServiceAccountName string                    `json:"serviceAccountName"`
 	Env                LoadbalancerControllerEnv `json:"env"`
+	// DataKeySecret names a Secret with data encryption keys shared with the API.
+	// +optional
+	DataKeySecret string `json:"dataKeySecret"`
+	// PublicUpstreamDenyCIDRs lists additional CIDRs excluded from public upstreams.
+	// +optional
+	PublicUpstreamDenyCIDRs string `json:"publicUpstreamDenyCIDRs"`
 	//+optional
 	Resources core.ResourceRequirements `json:"resources"`
 }
@@ -86,6 +94,24 @@ type LoadbalancerControllerEnv struct {
 	//+optional
 	OsSubnetId       string `json:"osSubnetId"`
 	ClusterNamespace string `json:"clusterNamespace"`
+}
+
+// LoadbalancerRateLimitSpec configures shared rate limits for gateway usage plans.
+type LoadbalancerRateLimitSpec struct {
+	Redis LoadbalancerRedisSpec `json:"redis"`
+}
+
+// LoadbalancerRedisSpec selects an external or chart-managed Redis instance.
+type LoadbalancerRedisSpec struct {
+	Enabled          bool   `json:"enabled"`
+	Address          string `json:"address"`
+	AuthSecretName   string `json:"authSecretName"`
+	AuthSecretKey    string `json:"authSecretKey"`
+	Image            string `json:"image"`
+	StorageClassName string `json:"storageClassName"`
+	StorageSize      string `json:"storageSize"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources"`
 }
 
 // OpenstackCredsSpec is the schema for the openstack-creds Secret (used in both modes).

@@ -16,6 +16,8 @@
 
 set -eou pipefail
 
+server_version=$(kubectl version -o json | jq -er '.serverVersion.gitVersion')
+
 for dir in charts/*/; do
     dir=${dir%*/}
     dir=${dir##*/}
@@ -26,16 +28,29 @@ for dir in charts/*/; do
         [[ "$dir" = "kubevirt-tenant-csi-driver" ]]; then
         make ct CT_COMMAND=lint TEST_CHARTS=charts/$dir
     else
-        ns=app-$(date +%s | head -c 6)
-        kubectl create ns $ns
-        # kubectl label ns $ns pod-security.kubernetes.io/enforce=restricted
         extra=""
         if [[ "$dir" = "loadbalancer-controller" ]]; then
-            # The chart requires OpenStack credentials in every mode. Placeholders are
-            # enough for the install test: the controller only authenticates when it
-            # reconciles a load balancer, which never happens here.
-            extra="--helm-extra-set-args='--set=openstackCreds.osAuthUrl=http://keystone.ci.invalid:5000/v3 --set=openstackCreds.osPassword=ci-placeholder --set=openstackCreds.osProjectId=ci-placeholder'"
+            # The controller needs credentials at chart render time. CI never
+            # creates a load balancer, so placeholder values are enough.
+            credentials=(
+                --set=openstackCreds.osAuthUrl=http://keystone.ci.invalid:5000/v3
+                --set=openstackCreds.osPassword=ci-placeholder
+                --set=openstackCreds.osProjectId=ci-placeholder
+            )
+            extra="--helm-lint-extra-args='${credentials[*]}'"
+            if ! render_error=$(helm template ci "charts/$dir" --kube-version "$server_version" "${credentials[@]}" 2>&1 >/dev/null); then
+                if [[ "$render_error" != *"chart requires kubeVersion:"* ]]; then
+                    printf '%s\n' "$render_error" >&2
+                    exit 1
+                fi
+                printf 'Linting %s on Kubernetes %s. %s\n' "$dir" "$server_version" "${render_error%%$'\n'*}"
+                make ct CT_COMMAND=lint TEST_CHARTS="charts/$dir" CT_EXTRA_ARGS="$extra"
+                continue
+            fi
+            extra+=" --helm-extra-set-args='${credentials[*]}'"
         fi
+        ns=app-$(date +%s | head -c 6)
+        kubectl create ns "$ns"
         make ct TEST_CHARTS=charts/$dir KUBE_NAMESPACE=$ns CT_EXTRA_ARGS="$extra"
         kubectl delete ns $ns || true
     fi
