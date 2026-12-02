@@ -13,6 +13,7 @@ chart:
   valuesExample: -- generate from values file --
 prerequisites:
 - Kubernetes 1.34–1.37 for Envoy Gateway v1.10.0
+- '[Gateway configuration and upgrades](../../README.md#api-gateway)'
 release:
   name: loadbalancer-controller
   namespace: loadbalancer-controller
