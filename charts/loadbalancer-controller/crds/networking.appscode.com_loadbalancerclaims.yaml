@@ -206,6 +206,8 @@ spec:
                     protocol:
                       type: string
                     routePerRule:
+                      description: RoutePerRule records the layout written by the
+                        DB syncer for upgrade reconciliation.
                       type: boolean
                     rules:
                       description: |-
@@ -326,10 +328,8 @@ spec:
                             type: integer
                           id:
                             description: |-
-                              ID is the rule's stable identity, assigned by the API server. It names
-                              the generated BackendTrafficPolicy and is written into the route rule so
-                              the policy can target it, so it must never be regenerated for a rule that
-                              already exists.
+                              ID is the stable rule identity assigned by the API server. It names the
+                              HTTPRoute and per-rule policies, so it must be kept when the rule changes.
                             type: string
                           matches:
                             description: |-
@@ -524,10 +524,8 @@ spec:
                             type: object
                           priority:
                             description: |-
-                              Priority orders the rule within its listener, lowest first.
-
-                              It breaks ties between equally specific rules; it does not override match
-                              specificity, which the data plane resolves first.
+                              Priority records the rule order in the API. Gateway API determines
+                              precedence between HTTPRoutes.
                             format: int32
                             type: integer
                         required:
@@ -552,9 +550,6 @@ spec:
                   - message: only HTTP listeners support one route per rule
                     rule: '!has(self.routePerRule) || !self.routePerRule || self.protocol
                       == ''HTTP'''
-                  - message: shared routes support up to 16 rules
-                    rule: '!has(self.rules) || (has(self.routePerRule) && self.routePerRule)
-                      || size(self.rules) <= 16'
                 type: array
               networkID:
                 type: string
