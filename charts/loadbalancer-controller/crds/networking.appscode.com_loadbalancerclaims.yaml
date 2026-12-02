@@ -24,6 +24,10 @@ spec:
     - jsonPath: .status.trunkPortClaims[?(@.isMaster==true)].name
       name: MasterNode
       type: string
+    - jsonPath: .spec.apiGateway
+      name: APIGateway
+      priority: 1
+      type: boolean
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
@@ -187,6 +191,12 @@ spec:
                         type: integer
                     type: object
                 type: object
+              apiGateway:
+                description: |-
+                  APIGateway marks a load balancer created as an API gateway. Both
+                  products share this claim, the API and the rendering; a gateway always
+                  has a floating IP and is reported ready only once it is bound.
+                type: boolean
               listeners:
                 items:
                   description: |-
