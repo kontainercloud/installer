@@ -40,7 +40,7 @@ rules:
 
   # ── Envoy Gateway resources ───────────────────────────────────
   - apiGroups: ["gateway.envoyproxy.io"]
-    resources: ["envoyproxies", "backends", "backendtrafficpolicies", "clienttrafficpolicies", "envoypatchpolicies", "httproutefilters", "securitypolicies"]
+    resources: ["envoyproxies", "backends", "backendtrafficpolicies", "clienttrafficpolicies", "envoyextensionpolicies", "envoypatchpolicies", "httproutefilters", "securitypolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
   # ── KeepalivedConfig (read/write — controller creates these) ──
