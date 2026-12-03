@@ -39,7 +39,7 @@ spec:
             {{- if or .Values.rateLimit.redis.address .Values.rateLimit.redis.enabled }}
             - name: RATE_LIMIT_REDIS_URL
               value: {{ default (printf "lb-rate-limit-redis.%s.svc:6379" .Release.Namespace) .Values.rateLimit.redis.address | quote }}
-            {{- with .Values.rateLimit.redis.authSecretName }}
+            {{- with include "loadbalancer-controller.redisAuthSecret" . }}
             - name: RATE_LIMIT_REDIS_AUTH
               valueFrom:
                 secretKeyRef:

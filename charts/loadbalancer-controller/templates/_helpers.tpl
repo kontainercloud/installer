@@ -50,3 +50,14 @@ app.kubernetes.io/name: {{ include "loadbalancer-controller.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
+{{/*
+Secret holding the rate-limit Redis password. Bundled Redis uses a generated
+Secret when no existing one is named.
+*/}}
+{{- define "loadbalancer-controller.redisAuthSecret" -}}
+{{- if .Values.rateLimit.redis.authSecretName -}}
+{{- .Values.rateLimit.redis.authSecretName -}}
+{{- else if not .Values.rateLimit.redis.address -}}
+lb-rate-limit-redis-auth
+{{- end -}}
+{{- end }}

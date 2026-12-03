@@ -1,5 +1,19 @@
 {{- if and .Values.rateLimit.redis.enabled (not .Values.rateLimit.redis.address) }}
-{{- $authSecret := required "rateLimit.redis.authSecretName is required for bundled Redis" .Values.rateLimit.redis.authSecretName }}
+{{- $authSecret := include "loadbalancer-controller.redisAuthSecret" . }}
+{{- if not .Values.rateLimit.redis.authSecretName }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $authSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $authSecret }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  {{ .Values.rateLimit.redis.authSecretKey }}: {{ (and $existing (index $existing.data .Values.rateLimit.redis.authSecretKey)) | default (randAlphaNum 32 | b64enc) | quote }}
+---
+{{- end }}
 apiVersion: v1
 kind: Service
 metadata:

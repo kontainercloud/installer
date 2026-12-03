@@ -10,9 +10,7 @@ For a deployment from `feat/api-gateway`, install the chart from that branch and
 
 ### Usage plans
 
-Set `rateLimit.redis.enabled=true` and `rateLimit.redis.authSecretName` to deploy password-authenticated Redis with persistent append-only storage. The Secret must be in the release namespace and contain a nonempty `password` key. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form. Supply its credential through the same Secret setting when required.
-
-Set `backend.usagePlansEnabled=true` in the loadbalancer-api chart once Redis rate limiting is available to the controllers serving that API.
+Usage plans are always available, so the chart deploys password-authenticated Redis with persistent append-only storage by default (`rateLimit.redis.enabled=true`). Without `rateLimit.redis.authSecretName` it creates the Secret `lb-rate-limit-redis-auth` with a generated `password` and keeps it across upgrades and uninstall. To use your own, create a Secret in the release namespace with a nonempty `password` key and set `rateLimit.redis.authSecretName`. The Redis volume needs a StorageClass: set `rateLimit.redis.storageClassName` when the cluster has no default. Set `rateLimit.redis.address` to use an existing Redis endpoint in `host:port` form instead, with its credential through `rateLimit.redis.authSecretName` when required.
 
 The controller records a fingerprint of the Envoy Gateway version and settings in each VPC release and upgrades a release whose fingerprint differs. Enabling Redis, changing its address or rotating its password therefore reaches existing VPCs too; each VPC release is upgraded once, and its Envoy pods roll one at a time. The bundled Redis expects a ReadWriteOnce storage class and a network plugin that enforces NetworkPolicy. If the rate-limit service or Redis is unavailable, authenticated traffic continues and local limits still apply.
 
