@@ -5,6 +5,14 @@
 nameOverride: ""
 fullnameOverride: ""
 
+# PriorityClass for the load balancer data and control plane: the controller,
+# keepalived agents, rate-limit Redis, and each VPC's Envoy proxy and Envoy
+# Gateway pods. Under node pressure they are evicted after ordinary workloads.
+priorityClass:
+  create: true
+  name: loadbalancer-critical
+  value: 1000000
+
 # -------------------------------------------------------------------
 # Mode: "openstack" or "harvester"
 # In harvester mode, a kubeconfig secret is mounted. The openstack-creds
@@ -42,7 +50,12 @@ loadbalancerController:
     osSubnetId: ""
     clusterNamespace: "new"
 
-  resources: {}
+  # Requests only: the controller must not be OOM-killed for a burst, and it is
+  # never the first pod evicted under node pressure.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
 
 # -------------------------------------------------------------------
 # openstack-creds Secret (used in both modes: the controller always creates
@@ -116,7 +129,7 @@ rateLimit:
     # Rate limits fail open if Redis runs out of memory.
     resources:
       requests:
-        cpu: 10m
+        cpu: 100m
         memory: 32Mi
       limits:
         memory: 256Mi

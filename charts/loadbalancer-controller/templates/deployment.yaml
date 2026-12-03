@@ -17,6 +17,9 @@ spec:
         app: loadbalancer-controller
     spec:
       serviceAccountName: {{ .Values.loadbalancerController.serviceAccountName }}
+      {{- with .Values.priorityClass.name }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
       containers:
         - name: manager
           image: "{{ .Values.loadbalancerController.image.repository }}:{{ .Values.loadbalancerController.image.tag }}"
@@ -36,6 +39,10 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            {{- with .Values.priorityClass.name }}
+            - name: LB_PRIORITY_CLASS
+              value: {{ . | quote }}
+            {{- end }}
             {{- if or .Values.rateLimit.redis.address .Values.rateLimit.redis.enabled }}
             - name: RATE_LIMIT_REDIS_URL
               value: {{ default (printf "lb-rate-limit-redis.%s.svc:6379" .Release.Namespace) .Values.rateLimit.redis.address | quote }}
