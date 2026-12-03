@@ -1,9 +1,10 @@
-{{- if and .Values.priorityClass.create .Values.priorityClass.name }}
+{{- $pc := .Values.priorityClass | default dict }}
+{{- if and $pc.create $pc.name }}
 apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
-  name: {{ .Values.priorityClass.name }}
-value: {{ .Values.priorityClass.value }}
+  name: {{ $pc.name }}
+value: {{ $pc.value | default 1000000 }}
 globalDefault: false
 description: Load balancer controller, keepalived agents, rate-limit Redis and VPC Envoy pods.
 {{- end }}

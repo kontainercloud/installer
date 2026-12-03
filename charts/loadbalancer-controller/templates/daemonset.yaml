@@ -16,7 +16,7 @@ spec:
         app: keepalived-grpc
     spec:
       serviceAccountName: keepalived-grpc
-      {{- with .Values.priorityClass.name }}
+      {{- with (.Values.priorityClass | default dict).name }}
       priorityClassName: {{ . | quote }}
       {{- end }}
       hostNetwork: {{ .Values.keepalivedGrpc.hostNetwork }}

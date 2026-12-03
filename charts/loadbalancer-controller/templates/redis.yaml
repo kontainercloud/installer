@@ -44,7 +44,7 @@ spec:
         app.kubernetes.io/name: lb-rate-limit-redis
     spec:
       automountServiceAccountToken: false
-      {{- with .Values.priorityClass.name }}
+      {{- with (.Values.priorityClass | default dict).name }}
       priorityClassName: {{ . | quote }}
       {{- end }}
       containers:
