@@ -112,4 +112,11 @@ rateLimit:
     image: redis:7.4-alpine
     storageClassName: ""
     storageSize: 2Gi
-    resources: {}
+    # Counters are small: 256Mi holds hundreds of thousands of active keys.
+    # Rate limits fail open if Redis runs out of memory.
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 256Mi
