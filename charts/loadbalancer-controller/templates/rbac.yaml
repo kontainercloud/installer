@@ -35,12 +35,12 @@ rules:
 
   # ── Gateway API routes ────────────────────────────────────────
   - apiGroups: ["gateway.networking.k8s.io"]
-    resources: ["gateways", "httproutes", "tcproutes", "udproutes"]
+    resources: ["gateways", "httproutes", "tcproutes", "udproutes", "backendtlspolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
   # ── Envoy Gateway resources ───────────────────────────────────
   - apiGroups: ["gateway.envoyproxy.io"]
-    resources: ["envoyproxies", "backends", "backendtrafficpolicies", "clienttrafficpolicies", "envoypatchpolicies"]
+    resources: ["envoyproxies", "backends", "backendtrafficpolicies", "clienttrafficpolicies", "envoyextensionpolicies", "envoypatchpolicies", "httproutefilters", "securitypolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
   # ── KeepalivedConfig (read/write — controller creates these) ──

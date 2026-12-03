@@ -24,6 +24,10 @@ spec:
     - jsonPath: .status.trunkPortClaims[?(@.isMaster==true)].name
       name: MasterNode
       type: string
+    - jsonPath: .spec.apiGateway
+      name: APIGateway
+      priority: 1
+      type: boolean
     - jsonPath: .metadata.creationTimestamp
       name: Age
       type: date
@@ -52,6 +56,153 @@ spec:
           spec:
             description: spec defines the desired state of LoadBalancerClaim
             properties:
+              access:
+                description: GatewayAccess contains the public configuration used
+                  by Envoy authorizers.
+                properties:
+                  apiKeyHeader:
+                    type: string
+                  authorizers:
+                    items:
+                      properties:
+                        apiKey:
+                          type: boolean
+                        backend:
+                          description: |-
+                            RuleBackend is one weighted forwarding target of a rule. It becomes a single
+                            upstream containing every endpoint listed here.
+                          properties:
+                            endpoints:
+                              items:
+                                description: BackendRef is a numeric endpoint or a
+                                  DNS name resolved within the VPC.
+                                properties:
+                                  hostname:
+                                    maxLength: 253
+                                    pattern: ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$
+                                    type: string
+                                  ip:
+                                    minLength: 1
+                                    type: string
+                                  port:
+                                    type: string
+                                required:
+                                - port
+                                type: object
+                              type: array
+                            httpsHostname:
+                              type: string
+                            httpsPort:
+                              format: int32
+                              type: integer
+                            id:
+                              description: |-
+                                ID is the backend's stable identity, assigned by the API server, and is
+                                used verbatim as the name of the generated Backend resource. Keeping it
+                                stable is what lets a weight change avoid tearing the upstream down.
+                              type: string
+                            name:
+                              description: Name is an optional human-readable label.
+                              type: string
+                            weight:
+                              description: |-
+                                Weight is this backend's share of the rule's traffic relative to its
+                                siblings.
+
+                                No omitempty: 0 is meaningful and means "take this backend out of
+                                rotation", which is not the same as an absent weight.
+                              format: int32
+                              type: integer
+                          required:
+                          - id
+                          - weight
+                          type: object
+                        extAuth:
+                          properties:
+                            failOpen:
+                              type: boolean
+                            grpc:
+                              type: boolean
+                            headersToAuth:
+                              items:
+                                type: string
+                              type: array
+                            headersToBackend:
+                              items:
+                                type: string
+                              type: array
+                            pathPrefix:
+                              type: string
+                            statusOnError:
+                              format: int32
+                              type: integer
+                            timeoutMs:
+                              format: int32
+                              type: integer
+                          type: object
+                        id:
+                          type: string
+                        jwt:
+                          properties:
+                            audiences:
+                              items:
+                                type: string
+                              type: array
+                            claimToHeaders:
+                              items:
+                                properties:
+                                  claim:
+                                    type: string
+                                  header:
+                                    type: string
+                                required:
+                                - claim
+                                - header
+                                type: object
+                              type: array
+                            issuer:
+                              type: string
+                            jwksURI:
+                              type: string
+                            localJWKS:
+                              type: string
+                          type: object
+                      required:
+                      - id
+                      type: object
+                    maxItems: 16
+                    type: array
+                  cors:
+                    properties:
+                      allowCredentials:
+                        type: boolean
+                      allowHeaders:
+                        items:
+                          type: string
+                        type: array
+                      allowMethods:
+                        items:
+                          type: string
+                        type: array
+                      allowOrigins:
+                        items:
+                          type: string
+                        type: array
+                      exposeHeaders:
+                        items:
+                          type: string
+                        type: array
+                      maxAgeSeconds:
+                        format: int32
+                        type: integer
+                    type: object
+                type: object
+              apiGateway:
+                description: |-
+                  APIGateway marks a load balancer created as an API gateway. Both
+                  products share this claim, the API and the rendering; a gateway always
+                  has a floating IP and is reported ready only once it is bound.
+                type: boolean
               listeners:
                 items:
                   description: |-
@@ -70,9 +221,13 @@ spec:
                       type: integer
                     protocol:
                       type: string
+                    routePerRule:
+                      description: RoutePerRule records the layout written by the
+                        DB syncer for upgrade reconciliation.
+                      type: boolean
                     rules:
                       description: |-
-                        Rules route this listener's traffic. HTTP listeners may carry up to 16;
+                        Rules route this listener's traffic. HTTP listeners support up to 300 with one route per rule;
                         TCP and UDP listeners carry exactly one, because Envoy Gateway rejects a
                         TCPRoute or UDPRoute that does not have exactly one rule.
                       items:
@@ -80,10 +235,49 @@ spec:
                           ListenerRule routes a subset of a listener's traffic to a set of weighted
                           backends, with its own health monitor and load balancing algorithm.
                         properties:
+                          access:
+                            properties:
+                              authorizerID:
+                                type: string
+                              clientCIDRs:
+                                items:
+                                  type: string
+                                maxItems: 64
+                                type: array
+                              requiredClaims:
+                                items:
+                                  properties:
+                                    name:
+                                      type: string
+                                    stringArray:
+                                      type: boolean
+                                    values:
+                                      items:
+                                        type: string
+                                      type: array
+                                  required:
+                                  - name
+                                  - values
+                                  type: object
+                                maxItems: 16
+                                type: array
+                              requiredScopes:
+                                items:
+                                  type: string
+                                maxItems: 16
+                                type: array
+                            type: object
                           algorithm:
                             type: string
+                          anyHost:
+                            description: |-
+                              AnyHost renders the rule's route without the listener hostnames, so it
+                              also matches requests for other hosts. Set only on the generated rule
+                              that answers requests no other rule matches.
+                            type: boolean
                           backends:
-                            description: Backends are the weighted forwarding targets.
+                            description: Backends are omitted for redirects and fixed
+                              responses.
                             items:
                               description: |-
                                 RuleBackend is one weighted forwarding target of a rule. It becomes a single
@@ -91,17 +285,27 @@ spec:
                               properties:
                                 endpoints:
                                   items:
+                                    description: BackendRef is a numeric endpoint
+                                      or a DNS name resolved within the VPC.
                                     properties:
+                                      hostname:
+                                        maxLength: 253
+                                        pattern: ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$
+                                        type: string
                                       ip:
+                                        minLength: 1
                                         type: string
                                       port:
                                         type: string
                                     required:
-                                    - ip
                                     - port
                                     type: object
-                                  minItems: 1
                                   type: array
+                                httpsHostname:
+                                  type: string
+                                httpsPort:
+                                  format: int32
+                                  type: integer
                                 id:
                                   description: |-
                                     ID is the backend's stable identity, assigned by the API server, and is
@@ -122,12 +326,10 @@ spec:
                                   format: int32
                                   type: integer
                               required:
-                              - endpoints
                               - id
                               - weight
                               type: object
                             maxItems: 16
-                            minItems: 1
                             type: array
                           healthMonitorEnabled:
                             type: boolean
@@ -154,10 +356,8 @@ spec:
                             type: integer
                           id:
                             description: |-
-                              ID is the rule's stable identity, assigned by the API server. It names
-                              the generated BackendTrafficPolicy and is written into the route rule so
-                              the policy can target it, so it must never be regenerated for a rule that
-                              already exists.
+                              ID is the stable rule identity assigned by the API server. It names the
+                              HTTPRoute and per-rule policies, so it must be kept when the rule changes.
                             type: string
                           matches:
                             description: |-
@@ -216,18 +416,156 @@ spec:
                               type: object
                             maxItems: 64
                             type: array
+                          policy:
+                            description: RulePolicy contains the policy fields used
+                              to render an HTTPRoute rule.
+                            properties:
+                              directResponse:
+                                properties:
+                                  body:
+                                    maxLength: 4096
+                                    type: string
+                                  contentType:
+                                    type: string
+                                  statusCode:
+                                    format: int32
+                                    type: integer
+                                required:
+                                - statusCode
+                                type: object
+                              redirect:
+                                properties:
+                                  hostname:
+                                    type: string
+                                  port:
+                                    format: int32
+                                    type: integer
+                                  replaceFull:
+                                    type: string
+                                  replacePrefix:
+                                    type: string
+                                  scheme:
+                                    type: string
+                                  statusCode:
+                                    format: int32
+                                    type: integer
+                                type: object
+                              requestHeaders:
+                                properties:
+                                  add:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                  remove:
+                                    items:
+                                      type: string
+                                    maxItems: 16
+                                    type: array
+                                  set:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                type: object
+                              requestTimeoutMs:
+                                format: int32
+                                maximum: 3600000
+                                minimum: 0
+                                type: integer
+                              responseHeaders:
+                                properties:
+                                  add:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                  remove:
+                                    items:
+                                      type: string
+                                    maxItems: 16
+                                    type: array
+                                  set:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                type: object
+                              urlRewrite:
+                                properties:
+                                  hostname:
+                                    type: string
+                                  regex:
+                                    properties:
+                                      pattern:
+                                        type: string
+                                      substitution:
+                                        type: string
+                                    required:
+                                    - pattern
+                                    type: object
+                                  replaceFull:
+                                    type: string
+                                  replacePrefix:
+                                    type: string
+                                type: object
+                            type: object
                           priority:
                             description: |-
-                              Priority orders the rule within its listener, lowest first.
-
-                              It breaks ties between equally specific rules; it does not override match
-                              specificity, which the data plane resolves first.
+                              Priority records the rule order in the API. Gateway API determines
+                              precedence between HTTPRoutes.
                             format: int32
                             type: integer
                         required:
-                        - backends
                         - id
                         type: object
+                      maxItems: 300
+                      type: array
+                    tlsCertificateIDs:
+                      description: TLSCertificateIDs names the listener certificates
+                        without including their PEM material.
+                      items:
+                        type: string
                       maxItems: 16
                       type: array
                     tlsEnabled:
@@ -236,6 +574,10 @@ spec:
                   - port
                   - protocol
                   type: object
+                  x-kubernetes-validations:
+                  - message: only HTTP listeners support one route per rule
+                    rule: '!has(self.routePerRule) || !self.routePerRule || self.protocol
+                      == ''HTTP'''
                 type: array
               networkID:
                 type: string
@@ -349,6 +691,13 @@ spec:
                 type: string
               loadBalancerPort:
                 type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the spec generation the Envoy configuration was
+                  rendered from when Ready was last set. Zero on claims written before the
+                  field existed.
+                format: int64
+                type: integer
               qosPolicyID:
                 type: string
               ready:
