@@ -17,7 +17,7 @@ spec:
         app: loadbalancer-controller
     spec:
       serviceAccountName: {{ .Values.loadbalancerController.serviceAccountName }}
-      {{- with .Values.priorityClass.name }}
+      {{- with (.Values.priorityClass | default dict).name }}
       priorityClassName: {{ . | quote }}
       {{- end }}
       containers:
@@ -39,7 +39,7 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
-            {{- with .Values.priorityClass.name }}
+            {{- with (.Values.priorityClass | default dict).name }}
             - name: LB_PRIORITY_CLASS
               value: {{ . | quote }}
             {{- end }}
