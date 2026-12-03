@@ -100,11 +100,13 @@ keepalivedGrpc:
 
 rateLimit:
   redis:
-    # Deploy a password-authenticated Redis when no external address is supplied.
-    enabled: false
+    # Usage plans need Redis. Deploys a password-authenticated Redis when no
+    # external address is supplied.
+    enabled: true
     # Existing Redis host:port. Set before provisioning VPCs.
     address: ""
-    # Existing Secret in the release namespace. Required for bundled Redis.
+    # Existing Secret in the release namespace. Empty for bundled Redis creates
+    # lb-rate-limit-redis-auth with a generated password, kept across upgrades.
     authSecretName: ""
     authSecretKey: password
     image: redis:7.4-alpine
