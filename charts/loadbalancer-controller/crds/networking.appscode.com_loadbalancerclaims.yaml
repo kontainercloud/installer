@@ -269,6 +269,12 @@ spec:
                             type: object
                           algorithm:
                             type: string
+                          anyHost:
+                            description: |-
+                              AnyHost renders the rule's route without the listener hostnames, so it
+                              also matches requests for other hosts. Set only on the generated rule
+                              that answers requests no other rule matches.
+                            type: boolean
                           backends:
                             description: Backends are omitted for redirects and fixed
                               responses.
