@@ -28,7 +28,7 @@ Helm installs the chart's `crds/` folder only on the first install and never upg
 $ kubectl apply --server-side --force-conflicts -f charts/loadbalancer-controller/crds/
 ```
 
-The upgraded controller then upgrades the Envoy Gateway release of every existing VPC to the pinned version. Controller-managed proxy images follow the Envoy Gateway release default. Custom image overrides remain under operator control.
+The upgraded controller then upgrades the Envoy Gateway release of every existing VPC to the pinned version. Controller-managed proxy images follow the Envoy Gateway release default. Custom image overrides remain under operator control. Apply the bundled `envoyextensionpolicies.gateway.envoyproxy.io` CRD before rolling out the controller that meters fixed responses and redirects. The managed per-VPC Envoy Gateway rolls its control plane to discover the CRD and enable the response filter.
 
 ## Support
 
