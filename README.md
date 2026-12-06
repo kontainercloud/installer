@@ -28,6 +28,10 @@ Helm installs the chart's `crds/` folder only on the first install and never upg
 $ kubectl apply --server-side --force-conflicts -f charts/loadbalancer-controller/crds/
 ```
 
+If this step is skipped, the older LoadBalancerClaim CRD would silently drop new fields such as backend TLS. The controller dry-runs every claim write and, when the API server would drop a field, marks the load balancer FAILED with the field's path instead of serving it without that setting.
+
+API key quota usage is pull based: the API records refresh requests in MySQL and the controller answers them on its database poll, reading the counters from Redis. The API never connects to the controller, so no Service or certificate is needed for it; the bundled Redis NetworkPolicy admits the controller pods.
+
 The upgraded controller then upgrades the Envoy Gateway release of every existing VPC to the pinned version. Controller-managed proxy images follow the Envoy Gateway release default. Custom image overrides remain under operator control. Apply the bundled `envoyextensionpolicies.gateway.envoyproxy.io` CRD before rolling out the controller that meters fixed responses and redirects. The managed per-VPC Envoy Gateway rolls its control plane to discover the CRD and enable the response filter.
 
 ## Support
