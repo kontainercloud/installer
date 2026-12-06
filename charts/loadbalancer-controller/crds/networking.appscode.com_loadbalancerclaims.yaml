@@ -72,6 +72,22 @@ spec:
                             RuleBackend is one weighted forwarding target of a rule. It becomes a single
                             upstream containing every endpoint listed here.
                           properties:
+                            backendTLS:
+                              description: BackendTLS configures certificate verification
+                                for a forwarding backend.
+                              properties:
+                                caSecretName:
+                                  maxLength: 253
+                                  type: string
+                                publicDNS:
+                                  type: boolean
+                                serverName:
+                                  maxLength: 253
+                                  minLength: 1
+                                  type: string
+                              required:
+                              - serverName
+                              type: object
                             endpoints:
                               items:
                                 description: BackendRef is a numeric endpoint or a
@@ -303,6 +319,22 @@ spec:
                                 RuleBackend is one weighted forwarding target of a rule. It becomes a single
                                 upstream containing every endpoint listed here.
                               properties:
+                                backendTLS:
+                                  description: BackendTLS configures certificate verification
+                                    for a forwarding backend.
+                                  properties:
+                                    caSecretName:
+                                      maxLength: 253
+                                      type: string
+                                    publicDNS:
+                                      type: boolean
+                                    serverName:
+                                      maxLength: 253
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - serverName
+                                  type: object
                                 endpoints:
                                   items:
                                     description: BackendRef is a numeric endpoint
