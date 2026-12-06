@@ -91,9 +91,15 @@ spec:
                                 type: object
                               type: array
                             httpsCABundle:
-                              description: HTTPSCABundle overrides system trust for
-                                this backend when set.
+                              description: |-
+                                HTTPSCABundle is read during migration of claims written by older controllers.
+                                Deprecated: use HTTPSCASecretName.
                               maxLength: 32768
+                              type: string
+                            httpsCASecretName:
+                              description: HTTPSCASecretName names the claim-owned
+                                Secret containing the backend trust bundle.
+                              maxLength: 253
                               type: string
                             httpsHostname:
                               type: string
@@ -307,9 +313,15 @@ spec:
                                     type: object
                                   type: array
                                 httpsCABundle:
-                                  description: HTTPSCABundle overrides system trust
-                                    for this backend when set.
+                                  description: |-
+                                    HTTPSCABundle is read during migration of claims written by older controllers.
+                                    Deprecated: use HTTPSCASecretName.
                                   maxLength: 32768
+                                  type: string
+                                httpsCASecretName:
+                                  description: HTTPSCASecretName names the claim-owned
+                                    Secret containing the backend trust bundle.
+                                  maxLength: 253
                                   type: string
                                 httpsHostname:
                                   type: string
