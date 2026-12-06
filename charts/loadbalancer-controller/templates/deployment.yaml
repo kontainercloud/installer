@@ -1,3 +1,4 @@
+{{- $quotaSecret := (.Values.rateLimit.quotaUsage | default dict).secretName }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -26,6 +27,10 @@ spec:
           imagePullPolicy: {{ .Values.loadbalancerController.image.pullPolicy }}
           ports:
             - containerPort: 50052
+            {{- if $quotaSecret }}
+            - name: quota-usage
+              containerPort: 8444
+            {{- end }}
           command:
             - /manager
             - --leader-elect=true
@@ -39,6 +44,15 @@ spec:
                 name: {{ . | quote }}
             {{- end }}
           env:
+            {{- if $quotaSecret }}
+            {{- if not (or .Values.rateLimit.redis.address .Values.rateLimit.redis.enabled) }}
+            {{- fail "rateLimit.quotaUsage.secretName requires Redis to be configured" }}
+            {{- end }}
+            - name: LB_USAGE_LISTEN_ADDR
+              value: ":8444"
+            - name: LB_USAGE_SECRET_DIR
+              value: /etc/lb-quota-usage
+            {{- end }}
             {{- with (.Values.priorityClass | default dict).name }}
             - name: LB_PRIORITY_CLASS
               value: {{ . | quote }}
@@ -72,11 +86,18 @@ spec:
             - name: HARVESTER_KUBECONFIG
               value: /etc/harvester/kubeconfig
             {{- end }}
-            {{- if eq .Values.mode "harvester" }}
+          {{- if or $quotaSecret (eq .Values.mode "harvester") }}
           volumeMounts:
+            {{- if $quotaSecret }}
+            - name: quota-usage
+              mountPath: /etc/lb-quota-usage
+              readOnly: true
+            {{- end }}
+            {{- if eq .Values.mode "harvester" }}
             - name: harvester-kubeconfig
               mountPath: /etc/harvester
               readOnly: true
+            {{- end }}
           {{- end }}
           {{- with .Values.loadbalancerController.resources }}
           resources:
@@ -91,9 +112,16 @@ spec:
                   matchLabels:
                     app: loadbalancer-controller
                 topologyKey: kubernetes.io/hostname
-      {{- if eq .Values.mode "harvester" }}
+      {{- if or $quotaSecret (eq .Values.mode "harvester") }}
       volumes:
+        {{- if $quotaSecret }}
+        - name: quota-usage
+          secret:
+            secretName: {{ $quotaSecret | quote }}
+        {{- end }}
+        {{- if eq .Values.mode "harvester" }}
         - name: harvester-kubeconfig
           secret:
             secretName: {{ .Values.harvester.kubeconfigSecretName }}
+        {{- end }}
       {{- end }}

@@ -422,9 +422,20 @@ spec:
                           healthMonitorInterval:
                             format: int32
                             type: integer
+                          healthMonitorPort:
+                            format: int32
+                            maximum: 65535
+                            minimum: 1
+                            type: integer
                           healthMonitorTimeout:
                             format: int32
                             type: integer
+                          healthMonitorType:
+                            enum:
+                            - TCP
+                            - HTTP
+                            - GRPC
+                            type: string
                           healthMonitorUnhealthyThreshold:
                             format: int32
                             type: integer
