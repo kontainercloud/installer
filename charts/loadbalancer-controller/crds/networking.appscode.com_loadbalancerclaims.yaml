@@ -115,6 +115,12 @@ spec:
                             name:
                               description: Name is an optional human-readable label.
                               type: string
+                            protocolVersion:
+                              enum:
+                              - HTTP1
+                              - H2C
+                              - GRPC
+                              type: string
                             weight:
                               description: |-
                                 Weight is this backend's share of the rule's traffic relative to its
@@ -338,6 +344,12 @@ spec:
                                   description: Name is an optional human-readable
                                     label.
                                   type: string
+                                protocolVersion:
+                                  enum:
+                                  - HTTP1
+                                  - H2C
+                                  - GRPC
+                                  type: string
                                 weight:
                                   description: |-
                                     Weight is this backend's share of the rule's traffic relative to its
@@ -360,6 +372,11 @@ spec:
                               format: int32
                               type: integer
                             type: array
+                          healthMonitorGRPC:
+                            type: boolean
+                          healthMonitorGRPCService:
+                            maxLength: 256
+                            type: string
                           healthMonitorHTTPMethod:
                             type: string
                           healthMonitorHTTPPath:
