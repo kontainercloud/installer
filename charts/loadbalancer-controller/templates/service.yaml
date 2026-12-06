@@ -15,23 +15,3 @@ spec:
       protocol: TCP
       port: 50052
       targetPort: 50052
-
-
-{{- if (.Values.rateLimit.quotaUsage | default dict).secretName }}
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: loadbalancer-quota-usage
-  namespace: {{ .Release.Namespace }}
-  labels:
-    {{- include "loadbalancer-controller.labels" . | nindent 4 }}
-spec:
-  type: ClusterIP
-  selector:
-    app: loadbalancer-controller
-  ports:
-    - name: https
-      port: 8444
-      targetPort: quota-usage
-{{- end }}

@@ -111,6 +111,10 @@ spec:
           podSelector:
             matchLabels:
               app.kubernetes.io/name: envoy-ratelimit
+        # The controller reads the API key quota counters for usage reports.
+        - podSelector:
+            matchLabels:
+              app: loadbalancer-controller
       ports:
         - port: 6379
           protocol: TCP
