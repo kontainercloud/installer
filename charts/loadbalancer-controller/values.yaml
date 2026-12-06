@@ -112,6 +112,9 @@ keepalivedGrpc:
   keepalivedConfigPath: /etc/keepalived
 
 rateLimit:
+  quotaUsage:
+    # Optional Secret containing tls.crt, tls.key and token for the private HTTPS reader.
+    secretName: ""
   redis:
     # Usage plans need Redis. Deploys a password-authenticated Redis when no
     # external address is supplied.
