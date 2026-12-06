@@ -90,6 +90,11 @@ spec:
                                 - port
                                 type: object
                               type: array
+                            httpsCABundle:
+                              description: HTTPSCABundle overrides system trust for
+                                this backend when set.
+                              maxLength: 32768
+                              type: string
                             httpsHostname:
                               type: string
                             httpsPort:
@@ -301,6 +306,11 @@ spec:
                                     - port
                                     type: object
                                   type: array
+                                httpsCABundle:
+                                  description: HTTPSCABundle overrides system trust
+                                    for this backend when set.
+                                  maxLength: 32768
+                                  type: string
                                 httpsHostname:
                                   type: string
                                 httpsPort:
