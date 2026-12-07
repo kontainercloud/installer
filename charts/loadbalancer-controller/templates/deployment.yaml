@@ -54,6 +54,8 @@ spec:
                   key: {{ $.Values.rateLimit.redis.authSecretKey | quote }}
             {{- end }}
             {{- end }}
+            - name: LB_VPC_IDLE_TTL
+              value: {{ .Values.loadbalancerController.vpcIdleTTL | default "12h" | quote }}
             - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
               value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE
