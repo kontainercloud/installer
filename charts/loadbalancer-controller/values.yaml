@@ -29,6 +29,11 @@ loadbalancerController:
   dataKeySecret: ""
   # Comma-separated internal CIDRs to exclude from public upstream DNS results.
   publicUpstreamDenyCIDRs: ""
+  # How long a VPC may have no load balancer before its Envoy infrastructure,
+  # and with it its two nodes, is torn down. A Go duration such as 12h; "0"
+  # keeps idle VPCs for ever. The next load balancer in a VPC torn down this
+  # way waits for the nodes to come back.
+  vpcIdleTTL: 12h
   replicaCount: 2
 
   image:

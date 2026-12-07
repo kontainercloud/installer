@@ -93,6 +93,10 @@ type LoadbalancerControllerDeploymentSpec struct {
 	// PublicUpstreamDenyCIDRs lists additional CIDRs excluded from public upstreams.
 	// +optional
 	PublicUpstreamDenyCIDRs string `json:"publicUpstreamDenyCIDRs"`
+	// VPCIdleTTL is how long a VPC may have no load balancer before it is torn
+	// down, as a Go duration such as 12h. "0" keeps idle VPCs for ever.
+	// +optional
+	VPCIdleTTL string `json:"vpcIdleTTL"`
 	//+optional
 	Resources core.ResourceRequirements `json:"resources"`
 }
