@@ -49,6 +49,10 @@ type LoadbalancerControllerSpec struct {
 	//+optional
 	FullnameOverride string `json:"fullnameOverride"`
 
+	// PriorityClass is shared by the controller, the keepalived agents, the
+	// rate-limit Redis and each VPC's Envoy pods.
+	PriorityClass PriorityClassSpec `json:"priorityClass"`
+
 	// Mode is either "openstack" or "harvester". In harvester mode, a kubeconfig
 	// secret is mounted. openstack-creds are needed in both modes: the controller
 	// always manages Neutron ports and trunks.
@@ -61,6 +65,14 @@ type LoadbalancerControllerSpec struct {
 	KeepalivedGrpc         KeepalivedGrpcSpec                   `json:"keepalivedGrpc"`
 	// +optional
 	RateLimit LoadbalancerRateLimitSpec `json:"rateLimit"`
+}
+
+// PriorityClassSpec names the PriorityClass of the load balancer pods.
+type PriorityClassSpec struct {
+	// Create makes the PriorityClass; false uses an existing one called Name.
+	Create bool   `json:"create"`
+	Name   string `json:"name"`
+	Value  int32  `json:"value"`
 }
 
 // ImagePullSpec is a container image reference along with its pull policy.
