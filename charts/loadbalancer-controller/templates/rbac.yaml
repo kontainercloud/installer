@@ -35,7 +35,7 @@ rules:
 
   # ── Gateway API routes ────────────────────────────────────────
   - apiGroups: ["gateway.networking.k8s.io"]
-    resources: ["gateways", "httproutes", "tcproutes", "udproutes", "backendtlspolicies"]
+    resources: ["gateways", "httproutes", "tcproutes", "udproutes"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
 
   # ── Envoy Gateway resources ───────────────────────────────────

@@ -73,8 +73,8 @@ spec:
                             upstream containing every endpoint listed here.
                           properties:
                             backendTLS:
-                              description: BackendTLS configures certificate verification
-                                for a forwarding backend.
+                              description: BackendTLS configures TLS, and certificate
+                                verification, for a forwarding backend.
                               properties:
                                 caSecretName:
                                   maxLength: 253
@@ -82,11 +82,19 @@ spec:
                                 publicDNS:
                                   type: boolean
                                 serverName:
+                                  description: |-
+                                    ServerName is verified against the certificate and sent as SNI. It is
+                                    required unless SkipVerify is set, in which case it is only sent as SNI.
+                                    The API validates the combination; CEL here would exceed the cost budget
+                                    under the unbounded listener list.
                                   maxLength: 253
-                                  minLength: 1
                                   type: string
-                              required:
-                              - serverName
+                                skipVerify:
+                                  description: |-
+                                    SkipVerify encrypts traffic to the backend without checking its
+                                    certificate, so self-signed certificates work. CASecretName and
+                                    PublicDNS do not apply with it.
+                                  type: boolean
                               type: object
                             endpoints:
                               items:
@@ -320,8 +328,8 @@ spec:
                                 upstream containing every endpoint listed here.
                               properties:
                                 backendTLS:
-                                  description: BackendTLS configures certificate verification
-                                    for a forwarding backend.
+                                  description: BackendTLS configures TLS, and certificate
+                                    verification, for a forwarding backend.
                                   properties:
                                     caSecretName:
                                       maxLength: 253
@@ -329,11 +337,19 @@ spec:
                                     publicDNS:
                                       type: boolean
                                     serverName:
+                                      description: |-
+                                        ServerName is verified against the certificate and sent as SNI. It is
+                                        required unless SkipVerify is set, in which case it is only sent as SNI.
+                                        The API validates the combination; CEL here would exceed the cost budget
+                                        under the unbounded listener list.
                                       maxLength: 253
-                                      minLength: 1
                                       type: string
-                                  required:
-                                  - serverName
+                                    skipVerify:
+                                      description: |-
+                                        SkipVerify encrypts traffic to the backend without checking its
+                                        certificate, so self-signed certificates work. CASecretName and
+                                        PublicDNS do not apply with it.
+                                      type: boolean
                                   type: object
                                 endpoints:
                                   items:
