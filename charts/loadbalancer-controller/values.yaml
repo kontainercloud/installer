@@ -116,6 +116,15 @@ keepalivedGrpc:
   # hostPath for keepalived config directory
   keepalivedConfigPath: /etc/keepalived
 
+# -------------------------------------------------------------------
+# Gateway API "safe upgrades" admission policy. Cluster-wide, so it is
+# installed here once and not by each VPC's Envoy Gateway release (those set
+# crds.enabled=false). Set false when something else already manages it.
+# -------------------------------------------------------------------
+gatewayApi:
+  safeUpgradePolicy:
+    enabled: true
+
 rateLimit:
   redis:
     # Usage plans need Redis. Deploys a password-authenticated Redis when no

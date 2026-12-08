@@ -65,6 +65,23 @@ type LoadbalancerControllerSpec struct {
 	KeepalivedGrpc         KeepalivedGrpcSpec                   `json:"keepalivedGrpc"`
 	// +optional
 	RateLimit LoadbalancerRateLimitSpec `json:"rateLimit"`
+	// GatewayAPI configures the cluster-wide Gateway API objects that the
+	// per-VPC Envoy Gateway releases must not install themselves.
+	// +optional
+	GatewayAPI GatewayAPISpec `json:"gatewayApi"`
+}
+
+// GatewayAPISpec is the cluster-wide Gateway API configuration.
+type GatewayAPISpec struct {
+	SafeUpgradePolicy SafeUpgradePolicySpec `json:"safeUpgradePolicy"`
+}
+
+// SafeUpgradePolicySpec controls the Gateway API safe-upgrades
+// ValidatingAdmissionPolicy and its binding.
+type SafeUpgradePolicySpec struct {
+	// Enabled installs the policy and binding once for the cluster. Set it to
+	// false when another release already manages them.
+	Enabled bool `json:"enabled"`
 }
 
 // PriorityClassSpec names the PriorityClass of the load balancer pods.
