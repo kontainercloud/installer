@@ -8,6 +8,12 @@
 # every install after the first failed with "already exists", and removing the
 # release that owned them removed them for the whole cluster.
 #
+# Both objects are marked helm.sh/resource-policy: keep so that no Helm release ever
+# deletes them: an existing VPC release drops them from its manifest when it is
+# upgraded with crds.enabled=false, and Helm skips the delete for kept objects.
+# The same applies to uninstalling this release, which leaves them behind; install
+# over them again by handing them to the new release as described below.
+#
 # A cluster that already has them from an Envoy Gateway release must hand them to
 # this release before the first upgrade, or Helm refuses to install over them:
 #   for kind in validatingadmissionpolicy validatingadmissionpolicybinding; do
@@ -19,6 +25,7 @@ apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicy
 metadata:
   annotations:
+    helm.sh/resource-policy: keep
     gateway.networking.k8s.io/bundle-version: v1.6.1
     gateway.networking.k8s.io/channel: standard
   name: "safe-upgrades.gateway.networking.k8s.io"
@@ -51,6 +58,7 @@ apiVersion: admissionregistration.k8s.io/v1
 kind: ValidatingAdmissionPolicyBinding
 metadata:
   annotations:
+    helm.sh/resource-policy: keep
     gateway.networking.k8s.io/bundle-version: v1.6.1
     gateway.networking.k8s.io/channel: standard
   name: safe-upgrades.gateway.networking.k8s.io
