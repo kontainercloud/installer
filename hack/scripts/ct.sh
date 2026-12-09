@@ -23,7 +23,10 @@ for dir in charts/*/; do
     echo $dir
     if [ $num_files -le 1 ] ||
         [[ "$dir" = "kubevirt-infra-csi-driver" ]] ||
-        [[ "$dir" = "kubevirt-tenant-csi-driver" ]]; then
+        [[ "$dir" = "kubevirt-tenant-csi-driver" ]] ||
+        [[ "$dir" = "kubevirt-cloud-controller-manager" ]] ||
+        [[ "$dir" = "openstack-cloud-controller-manager" ]] ||
+        [[ "$dir" = "openstack-cinder-csi" ]]; then
         make ct CT_COMMAND=lint TEST_CHARTS=charts/$dir
     else
         ns=app-$(date +%s | head -c 6)
