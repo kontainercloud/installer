@@ -58,6 +58,13 @@ rules:
     resources: ["pods", "nodes"]
     verbs: ["get", "list", "watch"]
 
+  # ── Core: nodes (label) ───────────────────────────────────────
+  # A VPC's envoy pods are pinned to its nodes by a node label, which the
+  # controller moves when it replaces a lost node.
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["patch"]
+
   # ── Events (leader election + controller-runtime) ─────────────
   - apiGroups: [""]
     resources: ["events"]
