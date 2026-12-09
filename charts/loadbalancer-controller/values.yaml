@@ -38,7 +38,7 @@ loadbalancerController:
 
   image:
     repository: sumon124816/loadbalancer-controller
-    tag: gateway-6a48108
+    tag: gateway-9276131
     pullPolicy: IfNotPresent
 
   serviceAccountName: loadbalancer-controller
