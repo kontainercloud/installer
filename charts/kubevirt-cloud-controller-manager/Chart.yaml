@@ -1,0 +1,17 @@
+apiVersion: v2
+name: kubevirt-cloud-controller-manager
+description: A Helm chart for deploying Kubevirt Cloud Controller Manager
+type: application
+version: v0.2.0-ac
+appVersion: v0.2.0-ac
+home: https://github.com/kontainercloud/cloud-provider-kubevirt
+icon: https://cdn.appscode.com/images/products/kubed/icons/android-icon-192x192.png
+sources:
+- https://github.com/kontainercloud/cloud-provider-kubevirt
+keywords:
+- kubevirt
+- cloud-controller-manager
+- kubernetes
+maintainers:
+- name: appscode
+  email: support@appscode.com

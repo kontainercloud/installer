@@ -1,0 +1,13 @@
+apiVersion: v2
+name: openstack-cinder-csi
+description: Cinder CSI Chart for OpenStack
+type: application
+version: v0.1.0
+appVersion: v1.36.0
+home: https://github.com/kubernetes/cloud-provider-openstack
+icon: https://github.com/kubernetes/kubernetes/blob/master/logo/logo.png
+sources:
+- https://github.com/kubernetes/cloud-provider-openstack/pull/3067
+maintainers:
+- name: appscode
+  email: support@appscode.com
