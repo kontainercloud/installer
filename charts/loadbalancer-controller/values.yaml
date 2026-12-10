@@ -34,11 +34,18 @@ loadbalancerController:
   # keeps idle VPCs for ever. The next load balancer in a VPC torn down this
   # way waits for the nodes to come back.
   vpcIdleTTL: 12h
+  # How long a load balancer may wait for nodes, images and addresses before it
+  # is marked FAILED. A new network takes several minutes to bring up.
+  dbFailTimeout: 15m
+  # How long a configuration that is refused for a stated reason (Envoy rejects
+  # it, a hostname does not resolve) may wait before the load balancer is marked
+  # FAILED with that reason. Never longer than dbFailTimeout.
+  dbRejectionTimeout: 5m
   replicaCount: 2
 
   image:
     repository: sumon124816/loadbalancer-controller
-    tag: gateway-059fdbf
+    tag: gateway-f632ff1
     pullPolicy: IfNotPresent
 
   serviceAccountName: loadbalancer-controller
@@ -95,6 +102,22 @@ harvester:
   # Paste the full kubeconfig as a multiline string value, or leave
   # empty and create the secret manually.
   kubeconfig: |
+# -------------------------------------------------------------------
+# Image pre-pull DaemonSet
+# -------------------------------------------------------------------
+# The first gateway on a new network waits for its node to pull the Envoy,
+# Envoy Gateway and rate limit images. This DaemonSet starts those pulls as soon
+# as a node joins. Keep the list equal to the images the gateways run; baking
+# them into the node image or a registry mirror is faster still.
+imagePrePull:
+  enabled: true
+  images:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+    - docker.io/envoyproxy/ratelimit:5ae0682e
+  helperImage: busybox:1.36-musl
+  pauseImage: registry.k8s.io/pause:3.10
+
 # -------------------------------------------------------------------
 # keepalived-grpc DaemonSet
 # -------------------------------------------------------------------
