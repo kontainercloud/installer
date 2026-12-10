@@ -56,6 +56,10 @@ spec:
             {{- end }}
             - name: LB_VPC_IDLE_TTL
               value: {{ .Values.loadbalancerController.vpcIdleTTL | default "12h" | quote }}
+            - name: DB_FAIL_TIMEOUT
+              value: {{ .Values.loadbalancerController.dbFailTimeout | default "15m" | quote }}
+            - name: DB_REJECTION_TIMEOUT
+              value: {{ .Values.loadbalancerController.dbRejectionTimeout | default "5m" | quote }}
             - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
               value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE

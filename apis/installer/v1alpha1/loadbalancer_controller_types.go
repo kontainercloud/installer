@@ -65,10 +65,26 @@ type LoadbalancerControllerSpec struct {
 	KeepalivedGrpc         KeepalivedGrpcSpec                   `json:"keepalivedGrpc"`
 	// +optional
 	RateLimit LoadbalancerRateLimitSpec `json:"rateLimit"`
+	// ImagePrePull pulls the gateway images onto every node as soon as it joins.
+	// +optional
+	ImagePrePull ImagePrePullSpec `json:"imagePrePull"`
 	// GatewayAPI configures the cluster-wide Gateway API objects that the
 	// per-VPC Envoy Gateway releases must not install themselves.
 	// +optional
 	GatewayAPI GatewayAPISpec `json:"gatewayApi"`
+}
+
+// ImagePrePullSpec configures the DaemonSet that pulls the images a new
+// gateway needs, so a node that has just joined starts pulling them at once
+// instead of when its first Envoy pod is scheduled.
+type ImagePrePullSpec struct {
+	Enabled bool `json:"enabled"`
+	// Images are full image references; keep them equal to what the gateways run.
+	Images []string `json:"images"`
+	// HelperImage is a static busybox whose binary runs inside images that
+	// have no shell. PauseImage keeps the pod running once the images are pulled.
+	HelperImage string `json:"helperImage"`
+	PauseImage  string `json:"pauseImage"`
 }
 
 // GatewayAPISpec is the cluster-wide Gateway API configuration.
@@ -114,6 +130,15 @@ type LoadbalancerControllerDeploymentSpec struct {
 	// down, as a Go duration such as 12h. "0" keeps idle VPCs for ever.
 	// +optional
 	VPCIdleTTL string `json:"vpcIdleTTL"`
+	// DBFailTimeout is how long a load balancer may wait for nodes, images and
+	// addresses before it is marked FAILED, as a Go duration such as 15m.
+	// +optional
+	DBFailTimeout string `json:"dbFailTimeout"`
+	// DBRejectionTimeout is how long a configuration that is refused for a
+	// stated reason may wait before the load balancer is marked FAILED with
+	// that reason, as a Go duration such as 5m. It never exceeds DBFailTimeout.
+	// +optional
+	DBRejectionTimeout string `json:"dbRejectionTimeout"`
 	//+optional
 	Resources core.ResourceRequirements `json:"resources"`
 }
