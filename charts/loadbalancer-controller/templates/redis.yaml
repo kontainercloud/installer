@@ -1,0 +1,121 @@
+{{- if and .Values.rateLimit.redis.enabled (not .Values.rateLimit.redis.address) }}
+{{- $authSecret := include "loadbalancer-controller.redisAuthSecret" . }}
+{{- if not .Values.rateLimit.redis.authSecretName }}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace $authSecret }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $authSecret }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+  {{ .Values.rateLimit.redis.authSecretKey }}: {{ (and $existing (index $existing.data .Values.rateLimit.redis.authSecretKey)) | default (randAlphaNum 32 | b64enc) | quote }}
+---
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: lb-rate-limit-redis
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app.kubernetes.io/name: lb-rate-limit-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lb-rate-limit-redis
+  namespace: {{ .Release.Namespace }}
+spec:
+  serviceName: lb-rate-limit-redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lb-rate-limit-redis
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lb-rate-limit-redis
+    spec:
+      automountServiceAccountToken: false
+      {{- with (.Values.priorityClass | default dict).name }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
+      containers:
+        - name: redis
+          image: {{ .Values.rateLimit.redis.image | quote }}
+          args:
+            - redis-server
+            - --protected-mode
+            - "yes"
+            - --requirepass
+            - $(REDIS_PASSWORD)
+            - --appendonly
+            - "yes"
+            - --appendfsync
+            - everysec
+            - --maxmemory-policy
+            - noeviction
+            - --dir
+            - /data
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $authSecret | quote }}
+                  key: {{ .Values.rateLimit.redis.authSecretKey | quote }}
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["sh", "-ec", "REDISCLI_AUTH=\"$REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+          {{- with .Values.rateLimit.redis.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.rateLimit.redis.storageClassName }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.rateLimit.redis.storageSize | quote }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lb-rate-limit-redis
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: lb-rate-limit-redis
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: envoy-ratelimit
+        # The controller reads the API key quota counters for usage reports.
+        - podSelector:
+            matchLabels:
+              app: loadbalancer-controller
+      ports:
+        - port: 6379
+          protocol: TCP
+{{- end }}

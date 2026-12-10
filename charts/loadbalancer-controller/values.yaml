@@ -5,6 +5,14 @@
 nameOverride: ""
 fullnameOverride: ""
 
+# PriorityClass for the load balancer data and control plane: the controller,
+# keepalived agents, rate-limit Redis, and each VPC's Envoy proxy and Envoy
+# Gateway pods. Under node pressure they are evicted after ordinary workloads.
+priorityClass:
+  create: true
+  name: loadbalancer-critical
+  value: 1000000
+
 # -------------------------------------------------------------------
 # Mode: "openstack" or "harvester"
 # In harvester mode, a kubeconfig secret is mounted. The openstack-creds
@@ -17,11 +25,27 @@ mode: harvester   # openstack | harvester
 # loadbalancer-controller Deployment
 # -------------------------------------------------------------------
 loadbalancerController:
+  # Existing Secret with LB_DATA_KEY and optional LB_DATA_PREVIOUS_KEYS.
+  dataKeySecret: ""
+  # Comma-separated internal CIDRs to exclude from public upstream DNS results.
+  publicUpstreamDenyCIDRs: ""
+  # How long a VPC may have no load balancer before its Envoy infrastructure,
+  # and with it its two nodes, is torn down. A Go duration such as 12h; "0"
+  # keeps idle VPCs for ever. The next load balancer in a VPC torn down this
+  # way waits for the nodes to come back.
+  vpcIdleTTL: 12h
+  # How long a load balancer may wait for nodes, images and addresses before it
+  # is marked FAILED. A new network takes several minutes to bring up.
+  dbFailTimeout: 15m
+  # How long a configuration that is refused for a stated reason (Envoy rejects
+  # it, a hostname does not resolve) may wait before the load balancer is marked
+  # FAILED with that reason. Never longer than dbFailTimeout.
+  dbRejectionTimeout: 5m
   replicaCount: 2
 
   image:
-    repository: ghcr.io/kontainercloud/loadbalancer-controller
-    tag: v0.2.0-ac
+    repository: sumon124816/loadbalancer-controller
+    tag: gateway-f632ff1
     pullPolicy: IfNotPresent
 
   serviceAccountName: loadbalancer-controller
@@ -38,7 +62,12 @@ loadbalancerController:
     osSubnetId: ""
     clusterNamespace: "new"
 
-  resources: {}
+  # Requests only: the controller must not be OOM-killed for a burst, and it is
+  # never the first pod evicted under node pressure.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
 
 # -------------------------------------------------------------------
 # openstack-creds Secret (used in both modes: the controller always creates
@@ -74,13 +103,29 @@ harvester:
   # empty and create the secret manually.
   kubeconfig: |
 # -------------------------------------------------------------------
+# Image pre-pull DaemonSet
+# -------------------------------------------------------------------
+# The first gateway on a new network waits for its node to pull the Envoy,
+# Envoy Gateway and rate limit images. This DaemonSet starts those pulls as soon
+# as a node joins. Keep the list equal to the images the gateways run; baking
+# them into the node image or a registry mirror is faster still.
+imagePrePull:
+  enabled: true
+  images:
+    - docker.io/envoyproxy/gateway:v1.10.0
+    - docker.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+    - docker.io/envoyproxy/ratelimit:5ae0682e
+  helperImage: busybox:1.36-musl
+  pauseImage: registry.k8s.io/pause:3.10
+
+# -------------------------------------------------------------------
 # keepalived-grpc DaemonSet
 # -------------------------------------------------------------------
 keepalivedGrpc:
 
   image:
-    repository: ghcr.io/kontainercloud/keepalived
-    tag: v0.2.0-ac
+    repository: sumon124816/keepalived
+    tag: gateway-ad6064b
     pullPolicy: IfNotPresent
 
   hostNetwork: true
@@ -93,3 +138,35 @@ keepalivedGrpc:
 
   # hostPath for keepalived config directory
   keepalivedConfigPath: /etc/keepalived
+
+# -------------------------------------------------------------------
+# Gateway API "safe upgrades" admission policy. Cluster-wide, so it is
+# installed here once and not by each VPC's Envoy Gateway release (those set
+# crds.enabled=false). Set false when something else already manages it.
+# -------------------------------------------------------------------
+gatewayApi:
+  safeUpgradePolicy:
+    enabled: true
+
+rateLimit:
+  redis:
+    # Usage plans need Redis. Deploys a password-authenticated Redis when no
+    # external address is supplied.
+    enabled: true
+    # Existing Redis host:port. Set before provisioning VPCs.
+    address: ""
+    # Existing Secret in the release namespace. Empty for bundled Redis creates
+    # lb-rate-limit-redis-auth with a generated password, kept across upgrades.
+    authSecretName: ""
+    authSecretKey: password
+    image: redis:7.4-alpine
+    storageClassName: ""
+    storageSize: 2Gi
+    # Counters are small: 256Mi holds hundreds of thousands of active keys.
+    # Rate limits fail open if Redis runs out of memory.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 32Mi
+      limits:
+        memory: 256Mi

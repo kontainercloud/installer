@@ -1,0 +1,74 @@
+{{- if .Values.gatewayApi.safeUpgradePolicy.enabled }}
+# The Gateway API "safe upgrades" admission policy, copied from the Envoy Gateway
+# chart (gateway-helm 1.10.0, Gateway API bundle v1.6.1).
+#
+# It is installed here, once per cluster, because both objects have fixed
+# cluster-wide names. Each VPC's Envoy Gateway release is installed with
+# crds.enabled=false, which also stops it rendering them: with one release per VPC
+# every install after the first failed with "already exists", and removing the
+# release that owned them removed them for the whole cluster.
+#
+# Both objects are marked helm.sh/resource-policy: keep so that no Helm release ever
+# deletes them: an existing VPC release drops them from its manifest when it is
+# upgraded with crds.enabled=false, and Helm skips the delete for kept objects.
+# The same applies to uninstalling this release, which leaves them behind; install
+# over them again by handing them to the new release as described below.
+#
+# A cluster that already has them from an Envoy Gateway release must hand them to
+# this release before the first upgrade, or Helm refuses to install over them:
+#   for kind in validatingadmissionpolicy validatingadmissionpolicybinding; do
+#     kubectl label $kind safe-upgrades.gateway.networking.k8s.io app.kubernetes.io/managed-by=Helm --overwrite
+#     kubectl annotate $kind safe-upgrades.gateway.networking.k8s.io \
+#       meta.helm.sh/release-name={{ .Release.Name }} meta.helm.sh/release-namespace={{ .Release.Namespace }} --overwrite
+#   done
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+    gateway.networking.k8s.io/bundle-version: v1.6.1
+    gateway.networking.k8s.io/channel: standard
+  name: "safe-upgrades.gateway.networking.k8s.io"
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups:   ["apiextensions.k8s.io"]
+      apiVersions: ["v1"]
+      operations:  ["CREATE", "UPDATE"]
+      resources:   ["*"]
+  validations:
+    - expression: "object.spec.group != 'gateway.networking.k8s.io' || oldObject == null || (
+        has(object.metadata.annotations) && object.metadata.annotations.exists(k, k == 'gateway.networking.k8s.io/channel') && 
+        object.metadata.annotations['gateway.networking.k8s.io/channel'] == 'standard' ) || (
+        oldObject != null && has(oldObject.metadata.annotations) && oldObject.metadata.annotations.exists(k, k == 'gateway.networking.k8s.io/channel') && 
+        oldObject.metadata.annotations['gateway.networking.k8s.io/channel'] == 'experimental' )"
+      message: "Installing experimental CRDs on top of standard channel CRDs is prohibited by default. Uninstall ValidatingAdmissionPolicy safe-upgrades.gateway.networking.k8s.io to install experimental CRDs on top of standard channel CRDs."
+      reason: Invalid
+    - expression: |
+        object.spec.group != 'gateway.networking.k8s.io' ||
+        (has(object.metadata.annotations) && object.metadata.annotations.exists(k, k == 'gateway.networking.k8s.io/bundle-version') &&
+        (object.metadata.annotations['gateway.networking.k8s.io/bundle-version'] == 'v0.0.0-dev' ||
+        (object.metadata.annotations['gateway.networking.k8s.io/bundle-version'].startsWith('v1.') &&
+         !matches(object.metadata.annotations['gateway.networking.k8s.io/bundle-version'], '^v1\\.[0-4](\\.|$)'))))
+      message: "Installing CRDs with version other than v0.0.0-dev or v1.5+ is prohibited by default. Uninstall ValidatingAdmissionPolicy safe-upgrades.gateway.networking.k8s.io to install other versions."
+      reason: Invalid
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  annotations:
+    helm.sh/resource-policy: keep
+    gateway.networking.k8s.io/bundle-version: v1.6.1
+    gateway.networking.k8s.io/channel: standard
+  name: safe-upgrades.gateway.networking.k8s.io
+spec:
+  policyName: safe-upgrades.gateway.networking.k8s.io
+  validationActions: [Deny]
+  matchResources:
+    resourceRules:
+    - apiGroups:   ["apiextensions.k8s.io"]
+      apiVersions: ["v1"]
+      resources:   ["customresourcedefinitions"]
+      operations:  ["CREATE", "UPDATE"]
+{{- end }}

@@ -49,6 +49,10 @@ type LoadbalancerControllerSpec struct {
 	//+optional
 	FullnameOverride string `json:"fullnameOverride"`
 
+	// PriorityClass is shared by the controller, the keepalived agents, the
+	// rate-limit Redis and each VPC's Envoy pods.
+	PriorityClass PriorityClassSpec `json:"priorityClass"`
+
 	// Mode is either "openstack" or "harvester". In harvester mode, a kubeconfig
 	// secret is mounted. openstack-creds are needed in both modes: the controller
 	// always manages Neutron ports and trunks.
@@ -59,6 +63,49 @@ type LoadbalancerControllerSpec struct {
 	DBCredentials          DBCredentialsSpec                    `json:"dbCredentials"`
 	Harvester              HarvesterSpec                        `json:"harvester"`
 	KeepalivedGrpc         KeepalivedGrpcSpec                   `json:"keepalivedGrpc"`
+	// +optional
+	RateLimit LoadbalancerRateLimitSpec `json:"rateLimit"`
+	// ImagePrePull pulls the gateway images onto every node as soon as it joins.
+	// +optional
+	ImagePrePull ImagePrePullSpec `json:"imagePrePull"`
+	// GatewayAPI configures the cluster-wide Gateway API objects that the
+	// per-VPC Envoy Gateway releases must not install themselves.
+	// +optional
+	GatewayAPI GatewayAPISpec `json:"gatewayApi"`
+}
+
+// ImagePrePullSpec configures the DaemonSet that pulls the images a new
+// gateway needs, so a node that has just joined starts pulling them at once
+// instead of when its first Envoy pod is scheduled.
+type ImagePrePullSpec struct {
+	Enabled bool `json:"enabled"`
+	// Images are full image references; keep them equal to what the gateways run.
+	Images []string `json:"images"`
+	// HelperImage is a static busybox whose binary runs inside images that
+	// have no shell. PauseImage keeps the pod running once the images are pulled.
+	HelperImage string `json:"helperImage"`
+	PauseImage  string `json:"pauseImage"`
+}
+
+// GatewayAPISpec is the cluster-wide Gateway API configuration.
+type GatewayAPISpec struct {
+	SafeUpgradePolicy SafeUpgradePolicySpec `json:"safeUpgradePolicy"`
+}
+
+// SafeUpgradePolicySpec controls the Gateway API safe-upgrades
+// ValidatingAdmissionPolicy and its binding.
+type SafeUpgradePolicySpec struct {
+	// Enabled installs the policy and binding once for the cluster. Set it to
+	// false when another release already manages them.
+	Enabled bool `json:"enabled"`
+}
+
+// PriorityClassSpec names the PriorityClass of the load balancer pods.
+type PriorityClassSpec struct {
+	// Create makes the PriorityClass; false uses an existing one called Name.
+	Create bool   `json:"create"`
+	Name   string `json:"name"`
+	Value  int32  `json:"value"`
 }
 
 // ImagePullSpec is a container image reference along with its pull policy.
@@ -73,6 +120,25 @@ type LoadbalancerControllerDeploymentSpec struct {
 	Image              ImagePullSpec             `json:"image"`
 	ServiceAccountName string                    `json:"serviceAccountName"`
 	Env                LoadbalancerControllerEnv `json:"env"`
+	// DataKeySecret names a Secret with data encryption keys shared with the API.
+	// +optional
+	DataKeySecret string `json:"dataKeySecret"`
+	// PublicUpstreamDenyCIDRs lists additional CIDRs excluded from public upstreams.
+	// +optional
+	PublicUpstreamDenyCIDRs string `json:"publicUpstreamDenyCIDRs"`
+	// VPCIdleTTL is how long a VPC may have no load balancer before it is torn
+	// down, as a Go duration such as 12h. "0" keeps idle VPCs for ever.
+	// +optional
+	VPCIdleTTL string `json:"vpcIdleTTL"`
+	// DBFailTimeout is how long a load balancer may wait for nodes, images and
+	// addresses before it is marked FAILED, as a Go duration such as 15m.
+	// +optional
+	DBFailTimeout string `json:"dbFailTimeout"`
+	// DBRejectionTimeout is how long a configuration that is refused for a
+	// stated reason may wait before the load balancer is marked FAILED with
+	// that reason, as a Go duration such as 5m. It never exceeds DBFailTimeout.
+	// +optional
+	DBRejectionTimeout string `json:"dbRejectionTimeout"`
 	//+optional
 	Resources core.ResourceRequirements `json:"resources"`
 }
@@ -86,6 +152,24 @@ type LoadbalancerControllerEnv struct {
 	//+optional
 	OsSubnetId       string `json:"osSubnetId"`
 	ClusterNamespace string `json:"clusterNamespace"`
+}
+
+// LoadbalancerRateLimitSpec configures shared rate limits for gateway usage plans.
+type LoadbalancerRateLimitSpec struct {
+	Redis LoadbalancerRedisSpec `json:"redis"`
+}
+
+// LoadbalancerRedisSpec selects an external or chart-managed Redis instance.
+type LoadbalancerRedisSpec struct {
+	Enabled          bool   `json:"enabled"`
+	Address          string `json:"address"`
+	AuthSecretName   string `json:"authSecretName"`
+	AuthSecretKey    string `json:"authSecretKey"`
+	Image            string `json:"image"`
+	StorageClassName string `json:"storageClassName"`
+	StorageSize      string `json:"storageSize"`
+	// +optional
+	Resources core.ResourceRequirements `json:"resources"`
 }
 
 // OpenstackCredsSpec is the schema for the openstack-creds Secret (used in both modes).
