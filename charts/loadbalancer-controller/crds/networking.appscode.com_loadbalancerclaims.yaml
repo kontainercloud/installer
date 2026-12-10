@@ -80,6 +80,11 @@ spec:
                                   maxLength: 253
                                   type: string
                                 publicDNS:
+                                  description: |-
+                                    PublicDNS is ignored. Every DNS endpoint may now resolve inside the VPC
+                                    or to a public address, with the same address checks. Claims written by
+                                    older controllers still carry it.
+                                    Deprecated: not needed.
                                   type: boolean
                                 serverName:
                                   description: |-
@@ -335,6 +340,11 @@ spec:
                                       maxLength: 253
                                       type: string
                                     publicDNS:
+                                      description: |-
+                                        PublicDNS is ignored. Every DNS endpoint may now resolve inside the VPC
+                                        or to a public address, with the same address checks. Claims written by
+                                        older controllers still carry it.
+                                        Deprecated: not needed.
                                       type: boolean
                                     serverName:
                                       description: |-
@@ -534,6 +544,13 @@ spec:
                                 required:
                                 - statusCode
                                 type: object
+                              maxRequestBodyBytes:
+                                description: MaxRequestBodyBytes rejects larger request
+                                  bodies with 413. Zero sets no limit.
+                                format: int64
+                                maximum: 1073741824
+                                minimum: 0
+                                type: integer
                               redirect:
                                 properties:
                                   hostname:
