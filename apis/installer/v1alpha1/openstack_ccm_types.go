@@ -123,9 +123,12 @@ type OpenstackCCMCluster struct {
 type OpenstackCCMLoadBalancer struct {
 	// +kubebuilder:validation:Enum=external;internal
 	Mode string `json:"mode"`
-	// RpcServerAddr is the load balancer service, host:port or http://host:port.
+	// RpcServerAddr is the load balancer service, host:port or https://host:port.
+	// It is always dialed over TLS.
 	//+optional
 	RpcServerAddr string `json:"rpcServerAddr"`
+	// TLS is how the load balancer service's certificate is checked.
+	TLS OpenstackCCMLoadBalancerTLS `json:"tls"`
 	//+optional
 	ApiKey string `json:"apiKey"`
 	//+optional
@@ -139,6 +142,21 @@ type OpenstackCCMLoadBalancer struct {
 	// FloatingNetworkID is required when mode is external.
 	//+optional
 	FloatingNetworkID string `json:"floatingNetworkID"`
+}
+
+// OpenstackCCMLoadBalancerTLS sets how the load balancer service's certificate
+// is checked: set exactly one of CASecretName and InsecureSkipVerify.
+type OpenstackCCMLoadBalancerTLS struct {
+	// CASecretName is an existing Secret in the release namespace with the CA
+	// certificate(s) the service's certificate is verified against, under
+	// CASecretKey.
+	//+optional
+	CASecretName string `json:"caSecretName"`
+	//+optional
+	CASecretKey string `json:"caSecretKey"`
+	// InsecureSkipVerify uses TLS without verifying the service's certificate.
+	//+optional
+	InsecureSkipVerify bool `json:"insecureSkipVerify"`
 }
 
 type OpenstackCCMKubeconfig struct {
