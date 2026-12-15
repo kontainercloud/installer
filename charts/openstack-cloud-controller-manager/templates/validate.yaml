@@ -28,14 +28,14 @@ secret.create=false or cloudConfigContents it comes from somewhere else.
 {{- if hasPrefix "http://" (lower $lb.rpcServerAddr) -}}
 {{- fail "loadBalancer.rpcServerAddr must not start with http://: the load balancer service is always dialed over TLS, use host:port or https://host:port" -}}
 {{- end -}}
-{{- if and $lb.tls.caSecretName $lb.tls.insecureSkipVerify -}}
-{{- fail "loadBalancer.tls: set either caSecretName or insecureSkipVerify, not both" -}}
+{{- if and $lb.tls.ca $lb.tls.insecureSkipVerify -}}
+{{- fail "loadBalancer.tls: set either ca or insecureSkipVerify, not both" -}}
 {{- end -}}
-{{- if not (or $lb.tls.caSecretName $lb.tls.insecureSkipVerify) -}}
-{{- fail "loadBalancer.tls: set caSecretName, the Secret with the CA the load balancer service's certificate is verified against, or insecureSkipVerify=true to use TLS without verifying it" -}}
+{{- if not (or $lb.tls.ca $lb.tls.insecureSkipVerify) -}}
+{{- fail "loadBalancer.tls: set ca, the PEM CA certificate the load balancer service's certificate is verified against, or insecureSkipVerify=true to use TLS without verifying it" -}}
 {{- end -}}
-{{- if and $lb.tls.caSecretName (not $lb.tls.caSecretKey) -}}
-{{- fail "loadBalancer.tls.caSecretKey is required with caSecretName: the key of the CA certificate in that Secret" -}}
+{{- if and $lb.tls.ca (not (contains "-----BEGIN CERTIFICATE-----" $lb.tls.ca)) -}}
+{{- fail "loadBalancer.tls.ca must be a PEM CA certificate (-----BEGIN CERTIFICATE-----)" -}}
 {{- end -}}
 {{- if not $lb.datacenterUUID -}}
 {{- fail "loadBalancer.datacenterUUID is required: the UUID of the datacenter whose load balancer controller manages the load balancers" -}}

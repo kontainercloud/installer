@@ -35,8 +35,11 @@ Name of the managed cluster.
 {{- end -}}
 
 {{/*
-Where the CA of the load balancer service is mounted.
+The Secret the chart makes from loadBalancer.tls.ca, and where it is mounted.
 */}}
+{{- define "occm.lbapiCASecretName" -}}
+{{- printf "%s-lbapi-ca" (include "occm.fullname" .) | trunc 253 -}}
+{{- end -}}
 {{- define "occm.lbapiCADir" -}}/etc/lbapi-ca{{- end -}}
 {{- define "occm.lbapiCAFile" -}}{{ include "occm.lbapiCADir" . }}/ca.crt{{- end -}}
 
@@ -129,7 +132,7 @@ values, cloudConfig.loadBalancer adds to them.
 {{- if ne $lb.mode "internal" -}}
 {{- $_ := set $managed "floating-network-id" $lb.floatingNetworkID -}}
 {{- end -}}
-{{- if $lb.tls.caSecretName -}}
+{{- if $lb.tls.ca -}}
 {{- $_ := set $managed "rpc-ca-file" (include "occm.lbapiCAFile" .) -}}
 {{- end -}}
 {{- if $lb.tls.insecureSkipVerify -}}

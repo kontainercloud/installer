@@ -56,14 +56,12 @@ type KubevirtCloudControllerManagerSpec struct {
 	// "https://host:port"; it is always dialed over TLS.
 	//+optional
 	RpcServerAddr string `json:"rpcServerAddr"`
-	// RpcCASecretName is an existing Secret in the release namespace with the CA
-	// certificate(s) the LoadBalancer API certificate is verified against, under
-	// RpcCASecretKey. Set exactly one of it and RpcInsecureSkipVerify when
-	// RpcServerAddr is set.
+	// RpcCA is the PEM CA certificate(s) the LoadBalancer API certificate is
+	// verified against. The chart stores it in the Secret <clusterName>-lbapi-ca
+	// in the release namespace and mounts it. Set exactly one of it and
+	// RpcInsecureSkipVerify when RpcServerAddr is set.
 	//+optional
-	RpcCASecretName string `json:"rpcCASecretName"`
-	//+optional
-	RpcCASecretKey string `json:"rpcCASecretKey"`
+	RpcCA string `json:"rpcCA"`
 	// RpcInsecureSkipVerify uses TLS without verifying the LoadBalancer API
 	// certificate.
 	//+optional

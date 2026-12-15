@@ -43,13 +43,12 @@ loadBalancer:
   # Address of the load balancer service: host:port or https://host:port.
   # Required. The service is always dialed over TLS.
   rpcServerAddr: ""
-  # How the service's TLS certificate is checked; set exactly one of
-  # caSecretName and insecureSkipVerify.
+  # How the service's TLS certificate is checked; set exactly one of ca and
+  # insecureSkipVerify.
   tls:
-    # Existing Secret in the release namespace with the CA certificate(s) the
-    # service's certificate is verified against, under caSecretKey.
-    caSecretName: ""
-    caSecretKey: ca.crt
+    # PEM CA certificate(s) the service's certificate is verified against. The
+    # chart stores it in a Secret and mounts it.
+    ca: ""
     # Use TLS without verifying the service's certificate.
     insecureSkipVerify: false
   # Bearer token for the load balancer service. No credential is sent when empty.

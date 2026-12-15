@@ -145,15 +145,13 @@ type OpenstackCCMLoadBalancer struct {
 }
 
 // OpenstackCCMLoadBalancerTLS sets how the load balancer service's certificate
-// is checked: set exactly one of CASecretName and InsecureSkipVerify.
+// is checked: set exactly one of CA and InsecureSkipVerify.
 type OpenstackCCMLoadBalancerTLS struct {
-	// CASecretName is an existing Secret in the release namespace with the CA
-	// certificate(s) the service's certificate is verified against, under
-	// CASecretKey.
+	// CA is the PEM CA certificate(s) the service's certificate is verified
+	// against. The chart stores it in a Secret in the release namespace and
+	// mounts it.
 	//+optional
-	CASecretName string `json:"caSecretName"`
-	//+optional
-	CASecretKey string `json:"caSecretKey"`
+	CA string `json:"ca"`
 	// InsecureSkipVerify uses TLS without verifying the service's certificate.
 	//+optional
 	InsecureSkipVerify bool `json:"insecureSkipVerify"`

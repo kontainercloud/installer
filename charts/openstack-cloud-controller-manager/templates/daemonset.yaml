@@ -18,7 +18,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: {{ print (include "cloudConfig" .) (.Values.cloudConfigContents | default "") | sha256sum }}
+        checksum/config: {{ print (include "cloudConfig" .) (.Values.cloudConfigContents | default "") .Values.loadBalancer.tls.ca | sha256sum }}
         {{- include "occm.controllermanager.annotations" . | nindent 8 }}
       labels:
         {{- include "occm.controllermanager.labels" . | nindent 8 }}
@@ -88,7 +88,7 @@ spec:
             - mountPath: {{ .Values.kubeconfig.mountPath }}
               name: kubeconfig-volume
               readOnly: true
-          {{- if .Values.loadBalancer.tls.caSecretName }}
+          {{- if .Values.loadBalancer.tls.ca }}
             - mountPath: {{ include "occm.lbapiCADir" . }}
               name: lbapi-ca-volume
               readOnly: true
@@ -137,13 +137,10 @@ spec:
           items:
             - key: {{ .Values.kubeconfig.secretKey }}
               path: kubeconfig
-      {{- if .Values.loadBalancer.tls.caSecretName }}
+      {{- if .Values.loadBalancer.tls.ca }}
       - name: lbapi-ca-volume
         secret:
-          secretName: {{ .Values.loadBalancer.tls.caSecretName }}
-          items:
-            - key: {{ .Values.loadBalancer.tls.caSecretKey }}
-              path: ca.crt
+          secretName: {{ include "occm.lbapiCASecretName" . }}
       {{- end }}
       {{- if .Values.extraVolumes }}
         {{ toYaml .Values.extraVolumes | nindent 6 }}

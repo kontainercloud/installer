@@ -51,10 +51,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "caSecretName": {
-              "type": "string"
-            },
-            "caSecretKey": {
+            "ca": {
               "type": "string"
             },
             "insecureSkipVerify": {
