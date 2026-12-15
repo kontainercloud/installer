@@ -88,6 +88,11 @@ spec:
             - mountPath: {{ .Values.kubeconfig.mountPath }}
               name: kubeconfig-volume
               readOnly: true
+          {{- if .Values.loadBalancer.tls.caSecretName }}
+            - mountPath: {{ include "occm.lbapiCADir" . }}
+              name: lbapi-ca-volume
+              readOnly: true
+          {{- end }}
           {{- if .Values.extraVolumeMounts }}
             {{- toYaml .Values.extraVolumeMounts | nindent 12 }}
           {{- end }}
@@ -132,6 +137,14 @@ spec:
           items:
             - key: {{ .Values.kubeconfig.secretKey }}
               path: kubeconfig
+      {{- if .Values.loadBalancer.tls.caSecretName }}
+      - name: lbapi-ca-volume
+        secret:
+          secretName: {{ .Values.loadBalancer.tls.caSecretName }}
+          items:
+            - key: {{ .Values.loadBalancer.tls.caSecretKey }}
+              path: ca.crt
+      {{- end }}
       {{- if .Values.extraVolumes }}
         {{ toYaml .Values.extraVolumes | nindent 6 }}
       {{- end }}

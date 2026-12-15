@@ -7,8 +7,8 @@
 ```bash
 $ helm repo add appscode https://charts.appscode.com/stable/
 $ helm repo update
-$ helm search repo appscode/kubevirt-cloud-controller-manager --version=v0.2.0-ac
-$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.2.0-ac
+$ helm search repo appscode/kubevirt-cloud-controller-manager --version=v0.3.0-ac
+$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.3.0-ac
 ```
 
 ## Introduction
@@ -24,7 +24,7 @@ This chart deploys a cloud controller manager on a [Kubernetes](http://kubernete
 To install/upgrade the chart with the release name `kubevirt-cloud-controller-manager`:
 
 ```bash
-$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.2.0-ac
+$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.3.0-ac
 ```
 
 The command deploys a cloud controller manager on the Kubernetes cluster in the default configuration. The [configuration](#configuration) section lists the parameters that can be configured during installation.
@@ -48,7 +48,7 @@ The following table lists the configurable parameters of the `kubevirt-cloud-con
 |                   Parameter                   |                                                          Description                                                          |                           Default                           |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
 | image.repository                              |                                                                                                                               | <code>ghcr.io/kontainercloud/cloud-provider-kubevirt</code> |
-| image.tag                                     |                                                                                                                               | <code>v0.2.0-ac</code>                                      |
+| image.tag                                     |                                                                                                                               | <code>v0.3.0-ac</code>                                      |
 | image.pullPolicy                              |                                                                                                                               | <code>IfNotPresent</code>                                   |
 | resources.requests.cpu                        |                                                                                                                               | <code>100m</code>                                           |
 | resources.requests.memory                     |                                                                                                                               | <code>128Mi</code>                                          |
@@ -57,7 +57,10 @@ The following table lists the configurable parameters of the `kubevirt-cloud-con
 | cloudConfig.loadBalancer.creationPollTimeout  |                                                                                                                               | <code>120</code>                                            |
 | cloudConfig.instancesV2.enabled               |                                                                                                                               | <code>true</code>                                           |
 | cloudConfig.instancesV2.zoneAndRegionEnabled  |                                                                                                                               | <code>false</code>                                          |
-| rpcServerAddr                                 | LoadBalancer API gRPC endpoint. Either "host:port" or "http://host:port"; TLS is not supported, so https:// is rejected.      | <code>""</code>                                             |
+| rpcServerAddr                                 | LoadBalancer API gRPC endpoint. Either "host:port" or "https://host:port"; it is always dialed over TLS, so http:// is rejected.| <code>""</code>                                             |
+| rpcCASecretName                               | Existing Secret in the release namespace with the CA certificate(s) the LoadBalancer API certificate is verified against, under rpcCASecretKey. Set exactly one of rpcCASecretName and rpcInsecureSkipVerify when rpcServerAddr is set.| <code>""</code>                                             |
+| rpcCASecretKey                                |                                                                                                                               | <code>ca.crt</code>                                         |
+| rpcInsecureSkipVerify                         | Use TLS without verifying the LoadBalancer API certificate.                                                                   | <code>false</code>                                          |
 | rpcKeepAlive                                  |                                                                                                                               | <code>30</code>                                             |
 | rpcRetryMax                                   |                                                                                                                               | <code>3</code>                                              |
 | networkID                                     |                                                                                                                               | <code>""</code>                                             |
@@ -78,12 +81,12 @@ The following table lists the configurable parameters of the `kubevirt-cloud-con
 Specify each parameter using the `--set key=value[,key=value]` argument to `helm upgrade -i`. For example:
 
 ```bash
-$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.2.0-ac --set image.repository=ghcr.io/kontainercloud/cloud-provider-kubevirt
+$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.3.0-ac --set image.repository=ghcr.io/kontainercloud/cloud-provider-kubevirt
 ```
 
 Alternatively, a YAML file that specifies the values for the parameters can be provided while
 installing the chart. For example:
 
 ```bash
-$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.2.0-ac --values values.yaml
+$ helm upgrade -i kubevirt-cloud-controller-manager appscode/kubevirt-cloud-controller-manager -n kubevirt-ccm-system --create-namespace --version=v0.3.0-ac --values values.yaml
 ```
