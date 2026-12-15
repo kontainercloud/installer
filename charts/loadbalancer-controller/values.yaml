@@ -44,8 +44,8 @@ loadbalancerController:
   replicaCount: 2
 
   image:
-    repository: sumon124816/loadbalancer-controller
-    tag: gateway-5643715
+    repository: ghcr.io/kontainercloud/loadbalancer-controller
+    tag: v0.3.0-ac
     pullPolicy: IfNotPresent
 
   serviceAccountName: loadbalancer-controller
@@ -124,8 +124,8 @@ imagePrePull:
 keepalivedGrpc:
 
   image:
-    repository: sumon124816/keepalived
-    tag: gateway-ad6064b
+    repository: ghcr.io/kontainercloud/keepalived
+    tag: v0.3.0-ac
     pullPolicy: IfNotPresent
 
   hostNetwork: true
