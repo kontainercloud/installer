@@ -1,0 +1,18 @@
+project:
+  name: KubeVirt Cloud Controller Manager by AppsCode
+  shortName: KubeVirt Cloud Controller Manager
+  url: https://github.com/kontainercloud/cloud-provider-kubevirt
+  description: A Helm chart for the KubeVirt cloud controller manager
+  app: a cloud controller manager
+repository:
+  url: https://charts.appscode.com/stable/
+  name: appscode
+chart:
+  name: kubevirt-cloud-controller-manager
+  values: -- generate from values file --
+  valuesExample: -- generate from values file --
+prerequisites:
+- Kubernetes 1.28+
+release:
+  name: kubevirt-cloud-controller-manager
+  namespace: kubevirt-ccm-system

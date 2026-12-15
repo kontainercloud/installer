@@ -54,12 +54,18 @@ func Resource(resource string) schema.GroupResource {
 func addKnownTypes(scheme *runtime.Scheme) error {
 	scheme.AddKnownTypes(
 		SchemeGroupVersion,
+		&KubevirtCloudControllerManager{},
+		&KubevirtCloudControllerManagerList{},
 		&KubevirtInfraCsiDriver{},
 		&KubevirtInfraCsiDriverList{},
 		&KubevirtTenantCsiDriver{},
 		&KubevirtTenantCsiDriverList{},
 		&LoadbalancerController{},
 		&LoadbalancerControllerList{},
+		&OpenstackCinderCsi{},
+		&OpenstackCinderCsiList{},
+		&OpenstackCloudControllerManager{},
+		&OpenstackCloudControllerManagerList{},
 	)
 
 	scheme.AddKnownTypes(

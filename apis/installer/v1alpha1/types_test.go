@@ -27,9 +27,12 @@ import (
 func TestDefaultValues(t *testing.T) {
 	checker := sc.New(
 		os.DirFS("../../.."),
+		sc.TestCase{Obj: v1alpha1.KubevirtCloudControllerManagerSpec{}},
 		sc.TestCase{Obj: v1alpha1.KubevirtInfraCsiDriverSpec{}},
 		sc.TestCase{Obj: v1alpha1.KubevirtTenantCsiDriverSpec{}},
 		sc.TestCase{Obj: v1alpha1.LoadbalancerControllerSpec{}},
+		sc.TestCase{Obj: v1alpha1.OpenstackCinderCsiSpec{}},
+		sc.TestCase{Obj: v1alpha1.OpenstackCloudControllerManagerSpec{}},
 	)
 	checker.TestAll(t)
 }

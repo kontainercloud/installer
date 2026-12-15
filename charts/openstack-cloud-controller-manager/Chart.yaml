@@ -1,0 +1,13 @@
+apiVersion: v2
+name: openstack-cloud-controller-manager
+description: Openstack Cloud Controller Manager Helm Chart
+type: application
+version: v0.2.0-ac
+appVersion: v0.2.0-ac
+home: https://github.com/kontainercloud/cloud-provider-openstack
+icon: https://object-storage-ca-ymq-1.vexxhost.net/swift/v1/6e4619c416ff4bd19e1c087f27a43eea/www-images-prod/openstack-logo/OpenStack-Logo-Vertical.png
+sources:
+- https://github.com/kontainercloud/cloud-provider-openstack
+maintainers:
+- name: appscode
+  email: support@appscode.com

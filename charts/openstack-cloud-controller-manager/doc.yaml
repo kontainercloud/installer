@@ -1,0 +1,18 @@
+project:
+  name: OpenStack Cloud Controller Manager by AppsCode
+  shortName: OpenStack Cloud Controller Manager
+  url: https://github.com/kontainercloud/cloud-provider-openstack
+  description: A Helm chart for the OpenStack cloud controller manager
+  app: a cloud controller manager
+repository:
+  url: https://charts.appscode.com/stable/
+  name: appscode
+chart:
+  name: openstack-cloud-controller-manager
+  values: -- generate from values file --
+  valuesExample: -- generate from values file --
+prerequisites:
+- Kubernetes 1.28+
+release:
+  name: openstack-cloud-controller-manager
+  namespace: kube-system

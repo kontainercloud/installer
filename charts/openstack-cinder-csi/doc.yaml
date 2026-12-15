@@ -1,0 +1,18 @@
+project:
+  name: OpenStack Cinder CSI driver by AppsCode
+  shortName: OpenStack Cinder CSI driver
+  url: https://github.com/kubernetes/cloud-provider-openstack
+  description: A Helm chart for the OpenStack Cinder CSI driver
+  app: a CSI driver
+repository:
+  url: https://charts.appscode.com/stable/
+  name: appscode
+chart:
+  name: openstack-cinder-csi
+  values: -- generate from values file --
+  valuesExample: -- generate from values file --
+prerequisites:
+- Kubernetes 1.28+
+release:
+  name: openstack-cinder-csi
+  namespace: kube-system
