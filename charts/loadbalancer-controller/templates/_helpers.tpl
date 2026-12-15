@@ -61,3 +61,18 @@ Secret when no existing one is named.
 lb-rate-limit-redis-auth
 {{- end -}}
 {{- end }}
+
+{{/*
+Secret holding LB_DATA_KEY: the one named in dataKeySecret, else the one the
+chart creates from dataKey, else none.
+*/}}
+{{- define "loadbalancer-controller.dataKeySecret" -}}
+{{- if and .Values.loadbalancerController.dataKeySecret .Values.loadbalancerController.dataKey -}}
+{{- fail "set either loadbalancerController.dataKeySecret or loadbalancerController.dataKey, not both" -}}
+{{- end -}}
+{{- if .Values.loadbalancerController.dataKeySecret -}}
+{{- .Values.loadbalancerController.dataKeySecret -}}
+{{- else if .Values.loadbalancerController.dataKey -}}
+lb-data-key
+{{- end -}}
+{{- end }}

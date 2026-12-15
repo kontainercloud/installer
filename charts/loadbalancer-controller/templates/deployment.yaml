@@ -15,6 +15,11 @@ spec:
     metadata:
       labels:
         app: loadbalancer-controller
+      {{- if .Values.loadbalancerController.dataKey }}
+      annotations:
+        # Restart the pod when the chart-created key Secret changes.
+        checksum/data-key: {{ printf "%s/%s" .Values.loadbalancerController.dataKey .Values.loadbalancerController.dataPreviousKeys | sha256sum }}
+      {{- end }}
     spec:
       serviceAccountName: {{ .Values.loadbalancerController.serviceAccountName }}
       {{- with (.Values.priorityClass | default dict).name }}
@@ -34,7 +39,7 @@ spec:
                 name: openstack-creds
             - secretRef:
                 name: db-credentials
-            {{- with .Values.loadbalancerController.dataKeySecret }}
+            {{- with include "loadbalancer-controller.dataKeySecret" . }}
             - secretRef:
                 name: {{ . | quote }}
             {{- end }}

@@ -121,8 +121,17 @@ type LoadbalancerControllerDeploymentSpec struct {
 	ServiceAccountName string                    `json:"serviceAccountName"`
 	Env                LoadbalancerControllerEnv `json:"env"`
 	// DataKeySecret names a Secret with data encryption keys shared with the API.
+	// It takes precedence over DataKey, which must then be empty.
 	// +optional
 	DataKeySecret string `json:"dataKeySecret"`
+	// DataKey is LB_DATA_KEY as a value, base64 of 32 random bytes. When set and
+	// DataKeySecret is empty, the chart creates the Secret lb-data-key from it and
+	// keeps it on uninstall.
+	// +optional
+	DataKey string `json:"dataKey"`
+	// DataPreviousKeys is LB_DATA_PREVIOUS_KEYS while rotating, only used with DataKey.
+	// +optional
+	DataPreviousKeys string `json:"dataPreviousKeys"`
 	// PublicUpstreamDenyCIDRs lists additional CIDRs excluded from public upstreams.
 	// +optional
 	PublicUpstreamDenyCIDRs string `json:"publicUpstreamDenyCIDRs"`

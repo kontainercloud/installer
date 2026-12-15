@@ -20,6 +20,8 @@ The controller periodically rechecks active VPC releases. It restores the config
 
 Set `loadbalancerController.dataKeySecret` to a Secret in the release namespace with `LB_DATA_KEY` (base64 of 32 random bytes) and, while rotating, `LB_DATA_PREVIOUS_KEYS`. Use the same keys in the API and controller. An empty current key stores new values in plaintext. Keep previous keys configured while existing records still need them.
 
+Or give the key as a value: `loadbalancerController.dataKey` (and `dataPreviousKeys` while rotating) makes the chart create the Secret `lb-data-key` and keep it on uninstall, because the key is needed to read what it encrypted. Set either `dataKeySecret` or `dataKey`, not both. A value ends up in the Helm release values, so prefer `dataKeySecret` when that matters.
+
 ### Upgrading an existing cluster
 
 Helm installs the chart's `crds/` folder only on the first install and never upgrades it. Before upgrading the chart on an existing cluster, apply the CRDs yourself:
