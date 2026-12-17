@@ -193,7 +193,8 @@ secret:
 storageClass:
   enabled: true
   delete:
-    isDefault: false
+    # The default class: a claim that names none, as the loadbalancer-controller's Redis, gets it.
+    isDefault: true
     allowVolumeExpansion: true
     # optional parameters for the StorageClass, e.g. availability or type
     parameters: {}

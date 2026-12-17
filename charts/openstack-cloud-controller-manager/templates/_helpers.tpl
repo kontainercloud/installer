@@ -34,6 +34,15 @@ Name of the managed cluster.
 {{- default (printf "%s-cloud-config" (include "occm.clusterName" .)) .Values.secret.name -}}
 {{- end -}}
 
+{{/*
+The Secret the chart makes from loadBalancer.tls.ca, and where it is mounted.
+*/}}
+{{- define "occm.lbapiCASecretName" -}}
+{{- printf "%s-lbapi-ca" (include "occm.fullname" .) | trunc 253 -}}
+{{- end -}}
+{{- define "occm.lbapiCADir" -}}/etc/lbapi-ca{{- end -}}
+{{- define "occm.lbapiCAFile" -}}{{ include "occm.lbapiCADir" . }}/ca.crt{{- end -}}
+
 {{- define "occm.kubeconfigSecretName" -}}
 {{- default (printf "%s-kubeconfig" (include "occm.clusterName" .)) .Values.kubeconfig.secretName -}}
 {{- end -}}
@@ -122,6 +131,12 @@ values, cloudConfig.loadBalancer adds to them.
 {{- $managed := dict "internal-lb" (eq $lb.mode "internal") "rpc-server-addr" $lb.rpcServerAddr "api-key" $lb.apiKey "tenant-id" $lb.tenantID "datacenter-uuid" $lb.datacenterUUID "network-id" $lb.networkID "subnet-id" $lb.subnetID -}}
 {{- if ne $lb.mode "internal" -}}
 {{- $_ := set $managed "floating-network-id" $lb.floatingNetworkID -}}
+{{- end -}}
+{{- if $lb.tls.ca -}}
+{{- $_ := set $managed "rpc-ca-file" (include "occm.lbapiCAFile" .) -}}
+{{- end -}}
+{{- if $lb.tls.insecureSkipVerify -}}
+{{- $_ := set $managed "rpc-insecure-skip-verify" true -}}
 {{- end -}}
 [Global]{{ include "occm.keyValues" .Values.cloudConfig.global }}
 

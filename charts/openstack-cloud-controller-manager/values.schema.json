@@ -46,6 +46,18 @@
         },
         "floatingNetworkID": {
           "$ref": "#/definitions/optionalID"
+        },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ca": {
+              "type": "string"
+            },
+            "insecureSkipVerify": {
+              "type": "boolean"
+            }
+          }
         }
       }
     },

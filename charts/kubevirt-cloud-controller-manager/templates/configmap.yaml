@@ -10,7 +10,25 @@ data:
     loadBalancer:
       creationPollInterval: {{ .Values.cloudConfig.loadBalancer.creationPollInterval }}
       creationPollTimeout: {{ .Values.cloudConfig.loadBalancer.creationPollTimeout }}
+      {{- if .Values.rpcServerAddr }}
+      {{- if hasPrefix "http://" (lower .Values.rpcServerAddr) }}
+      {{- fail "rpcServerAddr must not start with http://: the LoadBalancer API is always dialed over TLS, use host:port or https://host:port" }}
+      {{- end }}
+      {{- if and .Values.rpcCA .Values.rpcInsecureSkipVerify }}
+      {{- fail "set either rpcCA or rpcInsecureSkipVerify, not both" }}
+      {{- end }}
+      {{- if not (or .Values.rpcCA .Values.rpcInsecureSkipVerify) }}
+      {{- fail "set rpcCA, the PEM CA certificate the LoadBalancer API certificate is verified against, or rpcInsecureSkipVerify=true to use TLS without verifying it" }}
+      {{- end }}
+      {{- if and .Values.rpcCA (not (contains "-----BEGIN CERTIFICATE-----" .Values.rpcCA)) }}
+      {{- fail "rpcCA must be a PEM CA certificate (-----BEGIN CERTIFICATE-----)" }}
+      {{- end }}
+      {{- end }}
       rpcServerAddr: {{ .Values.rpcServerAddr }}
+      {{- if .Values.rpcCA }}
+      rpcCAFile: {{ include "kubevirt-cloud-controller-manager.rpcCADir" . }}/ca.crt
+      {{- end }}
+      rpcInsecureSkipVerify: {{ .Values.rpcInsecureSkipVerify }}
       rpcKeepAlive: {{ .Values.rpcKeepAlive }}
       rpcRetryMax: {{ .Values.rpcRetryMax }}
       networkID: {{ .Values.networkID }}

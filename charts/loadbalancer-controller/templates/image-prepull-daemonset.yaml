@@ -1,0 +1,57 @@
+{{- if .Values.imagePrePull.enabled }}
+# Pulls the images a gateway needs onto every node. Each image gets an init
+# container that runs a static busybox copied from the helper image, so images
+# without a shell work too; kubelet pulls an image before it starts its
+# container, and that pull is all this is for.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: image-prepull
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: image-prepull
+    {{- include "loadbalancer-controller.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app: image-prepull
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 100%
+  template:
+    metadata:
+      labels:
+        app: image-prepull
+    spec:
+      tolerations:
+        - operator: Exists
+      terminationGracePeriodSeconds: 0
+      volumes:
+        - name: tools
+          emptyDir: {}
+      initContainers:
+        - name: tools
+          image: {{ .Values.imagePrePull.helperImage | quote }}
+          command: ["cp", "/bin/busybox", "/tools/busybox"]
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+        {{- range $index, $image := .Values.imagePrePull.images }}
+        - name: pull-{{ $index }}
+          image: {{ $image | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["/tools/busybox", "true"]
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+              readOnly: true
+        {{- end }}
+      containers:
+        - name: pause
+          image: {{ .Values.imagePrePull.pauseImage | quote }}
+          resources:
+            requests:
+              cpu: 1m
+              memory: 4Mi
+{{- end }}

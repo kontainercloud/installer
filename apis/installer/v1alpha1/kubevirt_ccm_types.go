@@ -53,11 +53,21 @@ type KubevirtCloudControllerManagerSpec struct {
 	Resources   KubevirtCCMResources   `json:"resources"`
 	CloudConfig KubevirtCCMCloudConfig `json:"cloudConfig"`
 	// RpcServerAddr is the LoadBalancer API gRPC endpoint, "host:port" or
-	// "http://host:port"; TLS is not supported.
+	// "https://host:port"; it is always dialed over TLS.
 	//+optional
 	RpcServerAddr string `json:"rpcServerAddr"`
-	RpcKeepAlive  int32  `json:"rpcKeepAlive"`
-	RpcRetryMax   int32  `json:"rpcRetryMax"`
+	// RpcCA is the PEM CA certificate(s) the LoadBalancer API certificate is
+	// verified against. The chart stores it in the Secret <clusterName>-lbapi-ca
+	// in the release namespace and mounts it. Set exactly one of it and
+	// RpcInsecureSkipVerify when RpcServerAddr is set.
+	//+optional
+	RpcCA string `json:"rpcCA"`
+	// RpcInsecureSkipVerify uses TLS without verifying the LoadBalancer API
+	// certificate.
+	//+optional
+	RpcInsecureSkipVerify bool  `json:"rpcInsecureSkipVerify"`
+	RpcKeepAlive          int32 `json:"rpcKeepAlive"`
+	RpcRetryMax           int32 `json:"rpcRetryMax"`
 	//+optional
 	NetworkID string `json:"networkID"`
 	//+optional

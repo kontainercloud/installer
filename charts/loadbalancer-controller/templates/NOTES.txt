@@ -6,6 +6,9 @@ The following components have been deployed:
   2. DaemonSet   : keepalived-grpc       (namespace: {{ .Release.Namespace }})
   3. Secret      : openstack-creds       (namespace: {{ .Release.Namespace }})
   4. Secret      : db-credentials        (namespace: {{ .Release.Namespace }})
+{{- if and .Values.loadbalancerController.dataKey (not .Values.loadbalancerController.dataKeySecret) }}
+  5. Secret      : lb-data-key           (namespace: {{ .Release.Namespace }}, kept on uninstall)
+{{- end }}
 
 To verify that loadbalancer-controller is running:
 

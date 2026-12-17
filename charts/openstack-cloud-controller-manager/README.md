@@ -7,8 +7,8 @@
 ```bash
 $ helm repo add appscode https://charts.appscode.com/stable/
 $ helm repo update
-$ helm search repo appscode/openstack-cloud-controller-manager --version=v0.2.0-ac
-$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.2.0-ac
+$ helm search repo appscode/openstack-cloud-controller-manager --version=v0.3.0-ac
+$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.3.0-ac
 ```
 
 ## Introduction
@@ -24,7 +24,7 @@ This chart deploys a cloud controller manager on a [Kubernetes](http://kubernete
 To install/upgrade the chart with the release name `openstack-cloud-controller-manager`:
 
 ```bash
-$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.2.0-ac
+$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.3.0-ac
 ```
 
 The command deploys a cloud controller manager on the Kubernetes cluster in the default configuration. The [configuration](#configuration) section lists the parameters that can be configured during installation.
@@ -49,7 +49,9 @@ The following table lists the configurable parameters of the `openstack-cloud-co
 |--------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
 | cluster.name                                     |                                                                                                                                                                                                                                                | <code>""</code>                                              |
 | loadBalancer.mode                                |                                                                                                                                                                                                                                                | <code>external</code>                                        |
-| loadBalancer.rpcServerAddr                       | Address of the load balancer service: host:port or http://host:port. Required. https:// is not supported, the service only serves plaintext HTTP/2.                                                                                            | <code>""</code>                                              |
+| loadBalancer.rpcServerAddr                       | Address of the load balancer service: host:port or https://host:port. Required. The service is always dialed over TLS.                                                                                                                         | <code>""</code>                                              |
+| loadBalancer.tls.ca                              | PEM CA certificate(s) the service's certificate is verified against. The chart stores it in a Secret and mounts it.                                                                                                                            | <code>""</code>                                              |
+| loadBalancer.tls.insecureSkipVerify              | Use TLS without verifying the service's certificate.                                                                                                                                                                                           | <code>false</code>                                           |
 | loadBalancer.apiKey                              | Bearer token for the load balancer service. No credential is sent when empty.                                                                                                                                                                  | <code>""</code>                                              |
 | loadBalancer.tenantID                            | Project the load balancers are created in, a UUID. Defaults to the project of the cloudConfig.global credentials.                                                                                                                              | <code>""</code>                                              |
 | loadBalancer.datacenterUUID                      | Datacenter whose load balancer controller builds and manages the load balancers, a UUID with dashes. Required; it is fixed when a load balancer is created.                                                                                    | <code>""</code>                                              |
@@ -65,7 +67,7 @@ The following table lists the configurable parameters of the `openstack-cloud-co
 | commonAnnotations                                | # Annotations to apply to all resources                                                                                                                                                                                                        | <code>{}</code>                                              |
 | imagePullSecrets                                 | List of secrets to use as image pull secret                                                                                                                                                                                                    | <code>[]</code>                                              |
 | image.repository                                 |                                                                                                                                                                                                                                                | <code>ghcr.io/kontainercloud/cloud-provider-openstack</code> |
-| image.tag                                        |                                                                                                                                                                                                                                                | <code>"v0.2.0-ac"</code>                                     |
+| image.tag                                        |                                                                                                                                                                                                                                                | <code>"v0.3.0-ac"</code>                                     |
 | extraInitContainers                              | Additional containers which are run before the app containers are started.                                                                                                                                                                     | <code>[]</code>                                              |
 | extraEnv                                         | Additional environment variables for the cloud-controller-manager.                                                                                                                                                                             | <code>[]</code>                                              |
 | resources                                        | Set resources for the controller pod                                                                                                                                                                                                           | <code>{}</code>                                              |
@@ -112,12 +114,12 @@ The following table lists the configurable parameters of the `openstack-cloud-co
 Specify each parameter using the `--set key=value[,key=value]` argument to `helm upgrade -i`. For example:
 
 ```bash
-$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.2.0-ac --set loadBalancer.mode=external
+$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.3.0-ac --set loadBalancer.mode=external
 ```
 
 Alternatively, a YAML file that specifies the values for the parameters can be provided while
 installing the chart. For example:
 
 ```bash
-$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.2.0-ac --values values.yaml
+$ helm upgrade -i openstack-cloud-controller-manager appscode/openstack-cloud-controller-manager -n kube-system --create-namespace --version=v0.3.0-ac --values values.yaml
 ```
