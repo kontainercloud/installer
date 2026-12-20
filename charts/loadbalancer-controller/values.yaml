@@ -46,8 +46,9 @@ loadbalancerController:
   dbFailTimeout: 15m
   # How long a configuration that is refused for a stated reason (Envoy rejects
   # it, a hostname does not resolve) may wait before the load balancer is marked
-  # FAILED with that reason. Never longer than dbFailTimeout.
-  dbRejectionTimeout: 5m
+  # FAILED with that reason. Never longer than dbFailTimeout. The reason shows in
+  # error_message while it waits.
+  dbRejectionTimeout: 15m
   replicaCount: 2
 
   image:

@@ -64,7 +64,7 @@ spec:
             - name: DB_FAIL_TIMEOUT
               value: {{ .Values.loadbalancerController.dbFailTimeout | default "15m" | quote }}
             - name: DB_REJECTION_TIMEOUT
-              value: {{ .Values.loadbalancerController.dbRejectionTimeout | default "5m" | quote }}
+              value: {{ .Values.loadbalancerController.dbRejectionTimeout | default "15m" | quote }}
             - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
               value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE
