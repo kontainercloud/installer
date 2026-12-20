@@ -23,10 +23,19 @@ secret.create=false or cloudConfigContents it comes from somewhere else.
 
 {{- if ne (lower (toString (get $extra "enabled"))) "false" -}}
 {{- if not $lb.rpcServerAddr -}}
-{{- fail "loadBalancer.rpcServerAddr is required: the address of the load balancer service, for example loadbalancer-api.lb-system.svc:8080" -}}
+{{- fail "loadBalancer.rpcServerAddr is required: the address of the load balancer service, for example loadbalancer-api.lb-system.svc:8443" -}}
 {{- end -}}
-{{- if hasPrefix "https://" (lower $lb.rpcServerAddr) -}}
-{{- fail "loadBalancer.rpcServerAddr must not start with https://: the load balancer service only serves plaintext HTTP/2, use host:port or http://host:port" -}}
+{{- if hasPrefix "http://" (lower $lb.rpcServerAddr) -}}
+{{- fail "loadBalancer.rpcServerAddr must not start with http://: the load balancer service is always dialed over TLS, use host:port or https://host:port" -}}
+{{- end -}}
+{{- if and $lb.tls.ca $lb.tls.insecureSkipVerify -}}
+{{- fail "loadBalancer.tls: set either ca or insecureSkipVerify, not both" -}}
+{{- end -}}
+{{- if not (or $lb.tls.ca $lb.tls.insecureSkipVerify) -}}
+{{- fail "loadBalancer.tls: set ca, the PEM CA certificate the load balancer service's certificate is verified against, or insecureSkipVerify=true to use TLS without verifying it" -}}
+{{- end -}}
+{{- if and $lb.tls.ca (not (contains "-----BEGIN CERTIFICATE-----" $lb.tls.ca)) -}}
+{{- fail "loadBalancer.tls.ca must be a PEM CA certificate (-----BEGIN CERTIFICATE-----)" -}}
 {{- end -}}
 {{- if not $lb.datacenterUUID -}}
 {{- fail "loadBalancer.datacenterUUID is required: the UUID of the datacenter whose load balancer controller manages the load balancers" -}}
@@ -42,7 +51,7 @@ secret.create=false or cloudConfigContents it comes from somewhere else.
 {{- end -}}
 {{- end -}}
 
-{{- range $key := list "internal-lb" "rpc-server-addr" "api-key" "tenant-id" "datacenter-uuid" "network-id" "subnet-id" "floating-network-id" -}}
+{{- range $key := list "internal-lb" "rpc-server-addr" "rpc-ca-file" "rpc-insecure-skip-verify" "api-key" "tenant-id" "datacenter-uuid" "network-id" "subnet-id" "floating-network-id" -}}
 {{- if hasKey $extra $key -}}
 {{- fail (printf "cloudConfig.loadBalancer.%s is set from the loadBalancer values, remove it from cloudConfig" $key) -}}
 {{- end -}}

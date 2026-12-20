@@ -40,9 +40,17 @@ cluster:
 # cloudConfig.loadBalancer.
 loadBalancer:
   mode: external
-  # Address of the load balancer service: host:port or http://host:port.
-  # Required. https:// is not supported, the service only serves plaintext HTTP/2.
+  # Address of the load balancer service: host:port or https://host:port.
+  # Required. The service is always dialed over TLS.
   rpcServerAddr: ""
+  # How the service's TLS certificate is checked; set exactly one of ca and
+  # insecureSkipVerify.
+  tls:
+    # PEM CA certificate(s) the service's certificate is verified against. The
+    # chart stores it in a Secret and mounts it.
+    ca: ""
+    # Use TLS without verifying the service's certificate.
+    insecureSkipVerify: false
   # Bearer token for the load balancer service. No credential is sent when empty.
   apiKey: ""
   # Project the load balancers are created in, a UUID. Defaults to the project of
@@ -93,7 +101,7 @@ imagePullSecrets: []
 # Image repository name and tag
 image:
   repository: ghcr.io/kontainercloud/cloud-provider-openstack
-  tag: "v0.2.0-ac"
+  tag: "v0.3.0-ac"
 
 # Additional containers which are run before the app containers are started.
 extraInitContainers: []

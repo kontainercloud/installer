@@ -14,6 +14,10 @@ spec:
       k8s-app: kubevirt-cloud-controller-manager
   template:
     metadata:
+      {{- if .Values.rpcCA }}
+      annotations:
+        checksum/lbapi-ca: {{ .Values.rpcCA | sha256sum }}
+      {{- end }}
       labels:
         {{- include "kubevirt-cloud-controller-manager.labels" . | nindent 8 }}
         k8s-app: kubevirt-cloud-controller-manager
@@ -24,9 +28,7 @@ spec:
         - --cloud-config=/etc/cloud/cloud-config
         - --kubeconfig=/etc/kubernetes/kubeconfig/value
         - --authentication-skip-lookup=true
-        {{- if .Values.clusterName }}
-        - --cluster-name={{ .Values.clusterName }}
-        {{- end }}
+        - --cluster-name={{ include "kubevirt-cloud-controller-manager.clusterName" . }}
         {{- if .Values.onlyServiceController }}
         - --controllers=*,-cloud-node-controller,-cloud-node-lifecycle-controller,-node-route-controller
         {{- end }}
@@ -49,6 +51,11 @@ spec:
         - mountPath: /etc/cloud
           name: cloud-config
           readOnly: true
+        {{- if .Values.rpcCA }}
+        - mountPath: {{ include "kubevirt-cloud-controller-manager.rpcCADir" . }}
+          name: lbapi-ca
+          readOnly: true
+        {{- end }}
       serviceAccountName: {{ include "kubevirt-cloud-controller-manager.serviceAccountName" . }}
       tolerations:
       - effect: NoSchedule
@@ -62,4 +69,9 @@ spec:
         name: cloud-config
       - name: kubeconfig
         secret:
-          secretName: {{ .Values.clusterName }}-kubeconfig
+          secretName: {{ include "kubevirt-cloud-controller-manager.clusterName" . }}-kubeconfig
+      {{- if .Values.rpcCA }}
+      - name: lbapi-ca
+        secret:
+          secretName: {{ include "kubevirt-cloud-controller-manager.rpcCASecretName" . }}
+      {{- end }}
