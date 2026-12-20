@@ -735,9 +735,9 @@ spec:
                 type: string
               webACL:
                 description: |-
-                  WebACL is the Web ACL attached to the load balancer (docs/waf.md). Its
-                  configuration is in the Secret <claim name>-waf, written by the DB
-                  syncer.
+                  WebACL is the Web ACL attached to the load balancer (docs/waf.md). The
+                  DB syncer writes each revision's configuration to its own Secret,
+                  <claim name>-waf-<hash>.
                 properties:
                   id:
                     type: string
