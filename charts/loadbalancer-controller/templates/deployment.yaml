@@ -65,6 +65,10 @@ spec:
               value: {{ .Values.loadbalancerController.dbFailTimeout | default "15m" | quote }}
             - name: DB_REJECTION_TIMEOUT
               value: {{ .Values.loadbalancerController.dbRejectionTimeout | default "15m" | quote }}
+            {{- with (.Values.waf | default dict).moduleImage }}
+            - name: WAF_MODULE_IMAGE
+              value: {{ . | quote }}
+            {{- end }}
             - name: LB_PUBLIC_UPSTREAM_DENY_CIDRS
               value: {{ .Values.loadbalancerController.publicUpstreamDenyCIDRs | quote }}
             - name: MODE

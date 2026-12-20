@@ -119,6 +119,7 @@ harvester:
 # them into the node image or a registry mirror is faster still. The kubelet
 # pulls one image at a time, in this order: Envoy comes first because it runs on
 # every node that serves a load balancer, while Envoy Gateway runs on one node.
+# waf.moduleImage is pulled last.
 imagePrePull:
   enabled: true
   images:
@@ -157,6 +158,16 @@ keepalivedGrpc:
 gatewayApi:
   safeUpgradePolicy:
     enabled: true
+
+# -------------------------------------------------------------------
+# Web application firewall (WAF)
+# -------------------------------------------------------------------
+waf:
+  # Module image every new network's Envoy mounts as an image volume, and loads
+  # for load balancers with a Web ACL. Nodes must be able to pull it and to
+  # mount image volumes (Kubernetes ImageVolume, containerd 2.1 or later). Its Coraza and CRS
+  # versions must match the ones the load balancer API validates Web ACLs with.
+  moduleImage: ghcr.io/tetratelabs/built-on-envoy/composer:0.8.0@sha256:df327a5d02d36e632fe15c18db13cef4d816b86176d2326d109a2386d955c64a
 
 rateLimit:
   redis:
