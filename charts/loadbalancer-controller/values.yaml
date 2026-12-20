@@ -115,12 +115,14 @@ harvester:
 # The first gateway on a new network waits for its node to pull the Envoy,
 # Envoy Gateway and rate limit images. This DaemonSet starts those pulls as soon
 # as a node joins. Keep the list equal to the images the gateways run; baking
-# them into the node image or a registry mirror is faster still.
+# them into the node image or a registry mirror is faster still. The kubelet
+# pulls one image at a time, in this order: Envoy comes first because it runs on
+# every node that serves a load balancer, while Envoy Gateway runs on one node.
 imagePrePull:
   enabled: true
   images:
-    - docker.io/envoyproxy/gateway:v1.10.0
     - docker.io/envoyproxy/envoy:distroless-v1.40.2@sha256:09ca6f2140a61ad8df11779a4a30d52b48433d444466328494f9188c9c35eded
+    - docker.io/envoyproxy/gateway:v1.10.0
     - docker.io/envoyproxy/ratelimit:5ae0682e
   helperImage: busybox:1.36-musl
   pauseImage: registry.k8s.io/pause:3.10
