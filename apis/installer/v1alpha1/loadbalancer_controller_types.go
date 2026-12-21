@@ -72,6 +72,17 @@ type LoadbalancerControllerSpec struct {
 	// per-VPC Envoy Gateway releases must not install themselves.
 	// +optional
 	GatewayAPI GatewayAPISpec `json:"gatewayApi"`
+	// WAF configures the web application firewall module of the gateways.
+	// +optional
+	WAF WAFSpec `json:"waf"`
+}
+
+// WAFSpec configures the WAF module that every new network's Envoy mounts.
+type WAFSpec struct {
+	// ModuleImage is mounted as an image volume and loaded for load balancers
+	// with a Web ACL. Its Coraza and CRS versions must match the ones the load
+	// balancer API validates Web ACLs with.
+	ModuleImage string `json:"moduleImage"`
 }
 
 // ImagePrePullSpec configures the DaemonSet that pulls the images a new
