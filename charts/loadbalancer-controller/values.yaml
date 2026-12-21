@@ -167,7 +167,7 @@ waf:
   # for load balancers with a Web ACL. Nodes must be able to pull it and to
   # mount image volumes (Kubernetes ImageVolume, containerd 2.1 or later). Its Coraza and CRS
   # versions must match the ones the load balancer API validates Web ACLs with.
-  moduleImage: ghcr.io/tetratelabs/built-on-envoy/composer:0.8.0@sha256:df327a5d02d36e632fe15c18db13cef4d816b86176d2326d109a2386d955c64a
+  moduleImage: ghcr.io/tetratelabs/built-on-envoy/composer:0.17.0@sha256:9d28441157d1776517936f5434146b2964521953e5cf29edf2745592f76ba8b6
 
 rateLimit:
   redis:
