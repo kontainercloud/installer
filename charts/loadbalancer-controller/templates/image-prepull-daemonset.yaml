@@ -47,6 +47,17 @@ spec:
               mountPath: /tools
               readOnly: true
         {{- end }}
+        {{- with (.Values.waf | default dict).moduleImage }}
+        # Last, so a failure here cannot hold back the images above.
+        - name: pull-waf-module
+          image: {{ . | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["/tools/busybox", "true"]
+          volumeMounts:
+            - name: tools
+              mountPath: /tools
+              readOnly: true
+        {{- end }}
       containers:
         - name: pause
           image: {{ .Values.imagePrePull.pauseImage | quote }}
