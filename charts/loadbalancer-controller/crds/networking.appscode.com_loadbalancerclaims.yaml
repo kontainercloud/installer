@@ -430,6 +430,11 @@ spec:
                               type: object
                             maxItems: 16
                             type: array
+                          grpc:
+                            description: |-
+                              GRPC marks a rule that takes gRPC calls only. Its matches hold the path
+                              and the POST of the calls.
+                            type: boolean
                           healthMonitorEnabled:
                             type: boolean
                           healthMonitorExpectedStatusCodes:
